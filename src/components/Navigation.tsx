@@ -2,6 +2,7 @@ import Account from "@/components/Account";
 import { getSession, isSystemAdmin } from "@/lib/session";
 import { Bars3CenterLeftIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
+import { version } from "../../package.json";
 
 export default async function Navigation({ className }: { className?: string }) {
   const session = await getSession();
@@ -45,6 +46,7 @@ export default async function Navigation({ className }: { className?: string }) 
           IFAF
           <span className="m-0 hidden p-0 lg:inline"> Achievements</span>
         </Link>
+        <span className="text-xs font-normal text-neutral-content/80">v{version}</span>
       </div>
       <div className="navbar-center hidden lg:flex">
         <ul className="menu menu-horizontal rounded-box bg-neutral-content/10 px-1 text-neutral-content">
