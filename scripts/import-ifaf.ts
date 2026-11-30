@@ -1,5 +1,3 @@
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@prisma/client";
 import { parseGainsWorkbook } from "../src/lib/import/gains-workbook.ts";
 import {
   clearImportedHistory,
@@ -11,20 +9,9 @@ import {
 import { matchStandingRecords } from "../src/lib/import/match-records.ts";
 import { parseRecordsWorkbook } from "../src/lib/import/records-workbook.ts";
 import { loadReferenceMaps } from "../src/lib/import/reference.ts";
+import { createScriptPrisma } from "../src/lib/script-prisma.ts";
 
-const connectionString =
-  process.env.IFAF_AT_POSTGRES_URL_NON_POOLING ??
-  process.env.IFAF_AT_POSTGRES_PRISMA_URL;
-
-if (!connectionString) {
-  throw new Error(
-    "IFAF_AT_POSTGRES_URL_NON_POOLING or IFAF_AT_POSTGRES_PRISMA_URL is not set",
-  );
-}
-
-const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString }),
-});
+const prisma = createScriptPrisma();
 
 function arg(name: string): string | undefined {
   const index = process.argv.indexOf(`--${name}`);

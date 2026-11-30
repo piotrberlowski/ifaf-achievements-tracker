@@ -1,5 +1,13 @@
-import type { AgeDivisionCode, AwardTrackCode, BowStyleCode, GenderValue } from "@/lib/reference/catalog";
-import { ageDivisions, awardTracks, bowStyles, genders } from "@/lib/reference/catalog";
+import {
+  ageDivisions,
+  awardTracks,
+  bowStyles,
+  genders,
+  type AgeDivisionCode,
+  type AwardTrackCode,
+  type BowStyleCode,
+  type GenderValue,
+} from "@/lib/reference/catalog";
 import { allAges, type RecordView } from "@/lib/records/view-filter";
 
 export function disciplineName(code: AwardTrackCode): string {

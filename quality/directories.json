@@ -1,0 +1,12 @@
+{
+  "rules": [
+    "src/lib/reference",
+    "src/lib/search",
+    "src/lib/gains",
+    "src/lib/records"
+  ],
+  "use": [],
+  "adapters": ["src/lib", "src/lib/import", "prisma", "scripts"],
+  "interface": ["src/components"],
+  "composition": ["src/app"]
+}

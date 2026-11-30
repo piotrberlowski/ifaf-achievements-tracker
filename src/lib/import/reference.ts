@@ -1,10 +1,5 @@
 import type { PrismaClient } from "@prisma/client";
-import {
-  ageDivisions,
-  awardTracks,
-  bowStyles,
-  rounds,
-} from "../reference/catalog.ts";
+import { ageDivisions, awardTracks, bowStyles, rounds } from "../reference/catalog.ts";
 
 export type ReferenceMaps = {
   bowStyleId: Map<string, string>;

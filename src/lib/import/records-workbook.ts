@@ -14,22 +14,24 @@ import { requiredId, requiredRound, type ReferenceMaps } from "./reference.ts";
 
 const RECORD_SHEETS = ["Animal rounds", "Indoor rounds", "Target Face Outdoor"] as const;
 
+type ImportedRecord = {
+  holderName: string;
+  competitionName: string;
+  startsOn: Date | null;
+  roundId: string;
+  roundCode: string;
+  bowStyleId: string;
+  ageDivisionId: string;
+  gender: DivisionGender;
+  score: number;
+};
+
 export async function parseRecordsWorkbook(
   source: string | Buffer | ArrayBuffer,
   maps: ReferenceMaps,
 ) {
   const workbook = await readWorkbook(source);
-  const records: Array<{
-    holderName: string;
-    competitionName: string;
-    startsOn: Date | null;
-    roundId: string;
-    roundCode: string;
-    bowStyleId: string;
-    ageDivisionId: string;
-    gender: DivisionGender;
-    score: number;
-  }> = [];
+  const records: ImportedRecord[] = [];
   const warnings: { sheet: string; message: string }[] = [];
 
   for (const name of RECORD_SHEETS) {
@@ -48,17 +50,7 @@ function parseRecordsSheet(
   sheet: ExcelJS.Worksheet,
   sheetName: string,
   maps: ReferenceMaps,
-  records: Array<{
-    holderName: string;
-    competitionName: string;
-    startsOn: Date | null;
-    roundId: string;
-    roundCode: string;
-    bowStyleId: string;
-    ageDivisionId: string;
-    gender: DivisionGender;
-    score: number;
-  }>,
+  records: ImportedRecord[],
   warnings: { sheet: string; message: string }[],
 ) {
   const cols = columnCount(sheet);
