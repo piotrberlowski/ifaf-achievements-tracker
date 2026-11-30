@@ -1,13 +1,13 @@
 import type { RecordStanding } from "@prisma/client";
-import { getPrisma } from "../prisma.ts";
+import { getPrisma } from "./prisma.ts";
 import {
   rounds,
   type AgeDivisionCode,
   type AwardTrackCode,
   type BowStyleCode,
   type GenderValue,
-} from "../reference/catalog.ts";
-import { allAges, allBows, type StandingRecord } from "./view-filter.ts";
+} from "@/lib/reference/catalog";
+import { allAges, allBows, type StandingRecord } from "@/lib/records/view-filter";
 
 const roundOrder = new Map<string, number>(rounds.map((round, index) => [round.code, index]));
 const bowCodes = new Set<string>(allBows);
@@ -17,11 +17,12 @@ const disciplines = new Set<string>(["INDOOR", "ANIMAL", "FIELD"]);
 export async function listStandingRecords(): Promise<StandingRecord[]> {
   const rows = await getPrisma().recordStanding.findMany({ where: { displayOnly: false } });
   return rows
-    .flatMap((row) => {
-      const standing = toStanding(row);
-      return standing ? [standing] : [];
-    })
+    .flatMap((row) => keptStanding(toStanding(row)))
     .sort((left, right) => (roundOrder.get(left.roundCode) ?? 0) - (roundOrder.get(right.roundCode) ?? 0));
+}
+
+function keptStanding(standing: StandingRecord | null): StandingRecord[] {
+  return standing ? [standing] : [];
 }
 
 function toStanding(row: RecordStanding): StandingRecord | null {

@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
 import { getPrisma } from "@/lib/prisma";
+import { NextResponse } from "next/server";
 
 export async function GET() {
   if (!process.env.IFAF_AT_POSTGRES_PRISMA_URL) {
@@ -9,6 +9,7 @@ export async function GET() {
     );
   }
 
-  await getPrisma().$queryRaw`SELECT 1`;
+  const prisma = await getPrisma();
+  await prisma.$queryRaw`SELECT 1`;
   return NextResponse.json({ ok: true });
 }

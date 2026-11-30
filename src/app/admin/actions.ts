@@ -1,9 +1,9 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
-import { getPrisma } from "@/lib/prisma";
 import { isPermissionId } from "@/lib/permissions";
+import { getPrisma } from "@/lib/prisma";
 import { getSession, isSystemAdmin } from "@/lib/session";
+import { revalidatePath } from "next/cache";
 
 export async function setPermission(formData: FormData) {
   const session = await getSession();
@@ -19,7 +19,7 @@ export async function setPermission(formData: FormData) {
     throw new Error("Unknown permission.");
   }
 
-  const prisma = getPrisma();
+  const prisma = await getPrisma();
   if (enabled) {
     await prisma.permissionGrant.upsert({
       where: { userId_permission: { userId, permission } },

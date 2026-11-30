@@ -1,6 +1,6 @@
 "use client";
 
-import { BowChoice, ChoiceFilter } from "@/components/ChoiceFilter";
+import { BowChoice, ChoiceFilter } from "./ChoiceFilter";
 import { ageDivisions, awardTracks, genders } from "@/lib/reference/catalog";
 import {
   allAges,

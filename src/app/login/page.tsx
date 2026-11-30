@@ -1,4 +1,4 @@
-import LoginProviderForm from "@/components/LoginProviderForm";
+import LoginProviderForm from "./LoginProviderForm";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 

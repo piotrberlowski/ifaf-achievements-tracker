@@ -1,25 +1,7 @@
-import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "@prisma/client";
-import {
-  ageDivisions,
-  awardTracks,
-  bowStyles,
-  rounds,
-} from "../src/lib/reference/catalog.ts";
+import { createScriptPrisma } from "../src/lib/script-prisma.ts";
+import { ageDivisions, awardTracks, bowStyles, rounds } from "../src/lib/reference/catalog.ts";
 
-const connectionString =
-  process.env.IFAF_AT_POSTGRES_URL_NON_POOLING ??
-  process.env.IFAF_AT_POSTGRES_PRISMA_URL;
-
-if (!connectionString) {
-  throw new Error(
-    "IFAF_AT_POSTGRES_URL_NON_POOLING or IFAF_AT_POSTGRES_PRISMA_URL is not set",
-  );
-}
-
-const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString }),
-});
+const prisma = createScriptPrisma();
 
 async function main() {
   await prisma.$transaction(

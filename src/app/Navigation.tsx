@@ -1,4 +1,4 @@
-import Account from "@/components/Account";
+import Account from "./Account";
 import { getSession, isSystemAdmin } from "@/lib/session";
 import { Bars3CenterLeftIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";

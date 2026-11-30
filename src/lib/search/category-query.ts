@@ -40,148 +40,29 @@ type RepeatableAccess = {
   readMany: (query: CategoryQuery) => readonly string[];
 };
 
-abstract class CategoryField {
-  abstract readonly key: CategoryFilterField;
-  abstract readonly label: string;
+type FieldAccess = {
+  key: CategoryFilterField;
+  label: string;
+  canonical: (input: string) => string | null;
+  order: (values: string[]) => string[];
+  store: (query: CategoryQuery, values: string[], allowMany: boolean) => void;
+  publish: (params: URLSearchParams, query: CategoryQuery, allowMany: boolean) => void;
+};
 
-  readInto(query: CategoryQuery, raw: string | string[] | undefined, allowMany: boolean): void {
-    const items = filledItems(raw);
-    if (items.length === 0) return;
-    if (!allowMany && items.length > 1) {
-      query.errors.push({ field: this.key, message: `Choose one ${this.label}.` });
-      return;
-    }
-    const unknown = items.find((item) => this.canonical(item) === null);
-    if (unknown !== undefined) {
-      query.errors.push({ field: this.key, message: `Unknown ${this.label} "${shown(unknown)}".` });
-      return;
-    }
-    this.store(query, this.order(this.unique(items)), allowMany);
-  }
-
-  appendTo(params: URLSearchParams, query: CategoryQuery, allowMany: boolean): void {
-    this.publish(params, query, allowMany);
-  }
-
-  protected abstract canonical(input: string): string | null;
-  protected abstract store(query: CategoryQuery, values: string[], allowMany: boolean): void;
-  protected abstract publish(params: URLSearchParams, query: CategoryQuery, allowMany: boolean): void;
-
-  protected order(values: string[]): string[] {
-    return values;
-  }
-
-  private unique(items: string[]): string[] {
-    const values: string[] = [];
-    for (const item of items) {
-      const canonical = this.canonical(item);
-      if (canonical && !values.includes(canonical)) values.push(canonical);
-    }
-    return values;
-  }
-}
-
-abstract class CodeField extends CategoryField {
-  readonly key: CategoryFilterField;
-  readonly label: string;
-  protected readonly options: readonly NamedOption[];
-
-  constructor(key: CategoryFilterField, label: string, options: readonly NamedOption[]) {
-    super();
-    this.key = key;
-    this.label = label;
-    this.options = options;
-  }
-
-  protected canonical(input: string): string | null {
-    return matchByCodeOrName(this.options, input)?.code ?? null;
-  }
-}
-
-class SingleCodeField extends CodeField {
-  private readonly access: SingleAccess;
-
-  constructor(key: CategoryFilterField, label: string, options: readonly NamedOption[], access: SingleAccess) {
-    super(key, label, options);
-    this.access = access;
-  }
-
-  protected store(query: CategoryQuery, values: string[]): void {
-    const code = values[0];
-    if (code) this.access.write(query, code);
-  }
-
-  protected publish(params: URLSearchParams, query: CategoryQuery): void {
-    const value = this.access.read(query);
-    if (value) params.set(this.key, value);
-  }
-}
-
-class RepeatableCodeField extends CodeField {
-  private readonly access: RepeatableAccess;
-
-  constructor(key: CategoryFilterField, label: string, options: readonly NamedOption[], access: RepeatableAccess) {
-    super(key, label, options);
-    this.access = access;
-  }
-
-  protected order(values: string[]): string[] {
-    const rank = new Map(this.options.map((option, index) => [option.code, index]));
-    return [...values].sort((left, right) => (rank.get(left) ?? 0) - (rank.get(right) ?? 0));
-  }
-
-  protected store(query: CategoryQuery, values: string[], allowMany: boolean): void {
-    if (allowMany) {
-      this.access.writeMany(query, values);
-      return;
-    }
-    const code = values[0];
-    if (code) this.access.writeOne(query, code);
-  }
-
-  protected publish(params: URLSearchParams, query: CategoryQuery, allowMany: boolean): void {
-    if (allowMany) {
-      for (const value of this.access.readMany(query)) params.append(this.key, value);
-      return;
-    }
-    const value = this.access.readOne(query);
-    if (value) params.set(this.key, value);
-  }
-}
-
-class GenderField extends CategoryField {
-  readonly key = "gender" as const;
-  readonly label = "gender";
-
-  protected canonical(input: string): string | null {
-    const text = input.toLowerCase();
-    const gender = genders.find((candidate) => genderMatches(candidate, text));
-    return gender?.value ?? null;
-  }
-
-  protected store(query: CategoryQuery, values: string[]): void {
-    query.gender = oneGender(values);
-  }
-
-  protected publish(params: URLSearchParams, query: CategoryQuery): void {
-    if (query.gender) params.set(this.key, query.gender);
-  }
-}
-
-const categoryFields: Record<CategoryFilterField, CategoryField> = {
-  discipline: new SingleCodeField("discipline", "discipline", awardTracks, {
+const categoryFields: Record<CategoryFilterField, FieldAccess> = {
+  discipline: singleCodeField("discipline", "discipline", awardTracks, {
     write: (query, code) => {
       query.discipline = code;
     },
     read: (query) => query.discipline,
   }),
-  round: new SingleCodeField("round", "round", rounds, {
+  round: singleCodeField("round", "round", rounds, {
     write: (query, code) => {
       query.round = code;
     },
     read: (query) => query.round,
   }),
-  bow: new RepeatableCodeField("bow", "bow style", bowStyles, {
+  bow: repeatableCodeField("bow", "bow style", bowStyles, {
     writeOne: (query, code) => {
       query.bow = code;
       query.bows = [code];
@@ -193,7 +74,7 @@ const categoryFields: Record<CategoryFilterField, CategoryField> = {
     readOne: (query) => query.bow,
     readMany: (query) => query.bows,
   }),
-  age: new RepeatableCodeField("age", "age group", ageDivisions, {
+  age: repeatableCodeField("age", "age group", ageDivisions, {
     writeOne: (query, code) => {
       query.age = code;
       query.ages = [code];
@@ -205,7 +86,7 @@ const categoryFields: Record<CategoryFilterField, CategoryField> = {
     readOne: (query) => query.age,
     readMany: (query) => query.ages,
   }),
-  gender: new GenderField(),
+  gender: genderField(),
 };
 
 export function parseCategoryQuery(
@@ -215,7 +96,7 @@ export function parseCategoryQuery(
 ): CategoryQuery {
   const query = emptyQuery();
   for (const field of fields) {
-    categoryFields[field].readInto(query, searchParams[field], allowsMany(options, field));
+    readField(categoryFields[field], query, searchParams[field], allowsMany(options, field));
   }
   return query;
 }
@@ -227,7 +108,7 @@ export function categoryQueryString(
 ): string {
   const params = new URLSearchParams();
   for (const field of fields) {
-    categoryFields[field].appendTo(params, query, allowsMany(options, field));
+    writeField(categoryFields[field], params, query, allowsMany(options, field));
   }
   return params.toString();
 }
@@ -253,6 +134,154 @@ export function shouldRedirectCategoryQuery(
   return incoming.normalize || incoming.text !== categoryQueryString(parsed, fields, options);
 }
 
+function singleCodeField(
+  key: CategoryFilterField,
+  label: string,
+  options: readonly NamedOption[],
+  access: SingleAccess,
+): FieldAccess {
+  return namedField(key, label, options, {
+    order: keepOrder,
+    store: (query, values) => {
+      const code = values[0];
+      if (code) access.write(query, code);
+    },
+    publish: (params, query) => {
+      const value = access.read(query);
+      if (value) params.set(key, value);
+    },
+  });
+}
+
+function repeatableCodeField(
+  key: CategoryFilterField,
+  label: string,
+  options: readonly NamedOption[],
+  access: RepeatableAccess,
+): FieldAccess {
+  return namedField(key, label, options, {
+    order: catalogOrder(options),
+    store: (query, values, allowMany) => storeRepeatable(access, query, values, allowMany),
+    publish: (params, query, allowMany) => publishRepeatable(key, access, params, query, allowMany),
+  });
+}
+
+function namedField(
+  key: CategoryFilterField,
+  label: string,
+  options: readonly NamedOption[],
+  access: Pick<FieldAccess, "order" | "store" | "publish">,
+): FieldAccess {
+  return {
+    key,
+    label,
+    canonical: (input) => matchByCodeOrName(options, input)?.code ?? null,
+    order: access.order,
+    store: access.store,
+    publish: access.publish,
+  };
+}
+
+function genderField(): FieldAccess {
+  return {
+    key: "gender",
+    label: "gender",
+    canonical: genderCanonical,
+    order: keepOrder,
+    store: (query, values) => {
+      query.gender = oneGender(values);
+    },
+    publish: (params, query) => {
+      if (query.gender) params.set("gender", query.gender);
+    },
+  };
+}
+
+function readField(
+  field: FieldAccess,
+  query: CategoryQuery,
+  raw: string | string[] | undefined,
+  allowMany: boolean,
+): void {
+  const items = filledItems(raw);
+  if (items.length === 0 || rejected(field, query, items, allowMany)) return;
+  field.store(query, field.order(uniqueValues(field, items)), allowMany);
+}
+
+function writeField(
+  field: FieldAccess,
+  params: URLSearchParams,
+  query: CategoryQuery,
+  allowMany: boolean,
+): void {
+  field.publish(params, query, allowMany);
+}
+
+function rejected(
+  field: FieldAccess,
+  query: CategoryQuery,
+  items: string[],
+  allowMany: boolean,
+): boolean {
+  if (!allowMany && items.length > 1) {
+    query.errors.push({ field: field.key, message: `Choose one ${field.label}.` });
+    return true;
+  }
+  const unknown = items.find((item) => field.canonical(item) === null);
+  if (unknown !== undefined) {
+    query.errors.push({ field: field.key, message: `Unknown ${field.label} "${shown(unknown)}".` });
+    return true;
+  }
+  return false;
+}
+
+function uniqueValues(field: FieldAccess, items: string[]): string[] {
+  const values: string[] = [];
+  for (const item of items) {
+    const canonical = field.canonical(item);
+    if (canonical && !values.includes(canonical)) values.push(canonical);
+  }
+  return values;
+}
+
+function keepOrder(values: string[]): string[] {
+  return values;
+}
+
+function catalogOrder(options: readonly NamedOption[]): (values: string[]) => string[] {
+  const rank = new Map(options.map((option, index) => [option.code, index]));
+  return (values) => [...values].sort((left, right) => (rank.get(left) ?? 0) - (rank.get(right) ?? 0));
+}
+
+function storeRepeatable(
+  access: RepeatableAccess,
+  query: CategoryQuery,
+  values: string[],
+  allowMany: boolean,
+): void {
+  if (allowMany) {
+    access.writeMany(query, values);
+    return;
+  }
+  const code = values[0];
+  if (code) access.writeOne(query, code);
+}
+
+function publishRepeatable(
+  key: CategoryFilterField,
+  access: RepeatableAccess,
+  params: URLSearchParams,
+  query: CategoryQuery,
+  allowMany: boolean,
+): void {
+  if (allowMany) {
+    for (const value of access.readMany(query)) params.append(key, value);
+    return;
+  }
+  const value = access.readOne(query);
+  if (value) params.set(key, value);
+}
+
 function emptyQuery(): CategoryQuery {
   return {
     discipline: null,
@@ -268,6 +297,12 @@ function emptyQuery(): CategoryQuery {
 
 function allowsMany(options: CategoryQueryOptions | undefined, field: CategoryFilterField): boolean {
   return options?.multiple?.includes(field) ?? false;
+}
+
+function genderCanonical(input: string): string | null {
+  const text = input.toLowerCase();
+  const gender = genders.find((candidate) => genderMatches(candidate, text));
+  return gender?.value ?? null;
 }
 
 function genderMatches(candidate: (typeof genders)[number], text: string): boolean {

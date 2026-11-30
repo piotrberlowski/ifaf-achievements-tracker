@@ -1,6 +1,6 @@
 import { setPermission } from "@/app/admin/actions";
-import { getPrisma } from "@/lib/prisma";
 import { PERMISSIONS, isBootstrappedAdmin } from "@/lib/permissions";
+import { getPrisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import Link from "next/link";
 
@@ -38,7 +38,8 @@ export default async function PermissionsPage() {
   let databaseError = false;
 
   try {
-    users = await getPrisma().user.findMany({
+    const prisma = await getPrisma();
+    users = await prisma.user.findMany({
       orderBy: { email: "asc" },
       select: {
         id: true,
