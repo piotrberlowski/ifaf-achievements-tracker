@@ -6,3 +6,4 @@ Decisions about this application live here. Numbers start at 0001. Status is `Ac
 | --- | --- |
 | [0001](0001-source-layout.md) | Source layout |
 | [0002](0002-directory-responsibilities.md) | Directory responsibilities |
+| [0003](0003-archer-pages.md) | Archer pages |

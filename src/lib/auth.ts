@@ -19,10 +19,22 @@ function createAuth() {
       provider: "postgresql",
     }),
     secret: process.env.BETTER_AUTH_SECRET ?? "development-only-set-BETTER_AUTH_SECRET",
-    baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
-    // Production BETTER_AUTH_URL is the gains host. Records and staging serve
-    // this same app, so sign-in and sign-out from those hosts must be trusted too.
+    // `next start` loads the production BETTER_AUTH_URL, so a local request must
+    // take its callback host from the request. Loopback is http; the public
+    // hosts are https. Records and staging serve this same app.
+    baseURL: {
+      allowedHosts: [
+        "localhost:3000",
+        "127.0.0.1:3000",
+        "gains.fieldarchery.app",
+        "records.fieldarchery.app",
+        "gains-staging.fieldarchery.app",
+      ],
+      fallback: process.env.BETTER_AUTH_URL || "http://localhost:3000",
+    },
     trustedOrigins: [
+      "http://localhost:3000",
+      "http://127.0.0.1:3000",
       "https://records.fieldarchery.app",
       "https://gains-staging.fieldarchery.app",
     ],
