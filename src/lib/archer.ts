@@ -15,6 +15,7 @@ import {
   type ProgressionTrack,
 } from "./gains/classify.ts";
 import { currentArcherName } from "./gains/name.ts";
+import { searchTerms } from "./search/terms.ts";
 
 export type ArcherProfile = {
   membershipNumber: string;
@@ -83,15 +84,10 @@ export const loadArcher = cache(async (membershipNumber: string): Promise<Archer
 });
 
 export async function searchArchers(raw: string): Promise<ArcherMatch[]> {
-  const term = raw.trim();
-  if (term.length < 2) return [];
+  const terms = searchTerms(raw);
+  if (terms.length === 0) return [];
   const people = await getPrisma().person.findMany({
-    where: {
-      OR: [
-        { membershipNumber: { contains: term, mode: "insensitive" } },
-        { names: { some: { fullName: { contains: term, mode: "insensitive" } } } },
-      ],
-    },
+    where: { AND: terms.map(matchesTerm) },
     include: { names: true },
     orderBy: { membershipNumber: "asc" },
     take: 25,
@@ -102,6 +98,15 @@ export async function searchArchers(raw: string): Promise<ArcherMatch[]> {
       name: currentArcherName(person.names),
     }))
     .sort((left, right) => left.name.localeCompare(right.name, "en"));
+}
+
+function matchesTerm(term: string) {
+  return {
+    OR: [
+      { membershipNumber: { contains: term, mode: "insensitive" as const } },
+      { names: { some: { fullName: { contains: term, mode: "insensitive" as const } } } },
+    ],
+  };
 }
 
 function describeScores(scores: ScoreRow[]): { shots: ArcherScore[]; keys: ClassKey[] } {
