@@ -60,16 +60,16 @@ function StationStep({
       <button
         aria-label={`${label}, ${progressText(station)}`}
         aria-pressed={selected}
-        className="timeline-start mb-2 text-sm font-semibold"
+        className={`timeline-start relative mb-3 rounded-full px-2 py-0.5 text-sm font-semibold ${selected ? "bg-secondary text-secondary-content" : ""}`}
         onClick={onSelect}
         type="button"
       >
+        {selected ? <ArrowDown /> : null}
         {label}
       </button>
-      <div className="timeline-middle" onClick={onSelect}>
-        <div className={selected ? "rounded-full ring-2 ring-accent ring-offset-2 ring-offset-base-100" : undefined}>
-          <StationProgress station={station} />
-        </div>
+      <div className="timeline-middle relative" onClick={onSelect}>
+        <StationProgress station={station} />
+        {selected ? <ArrowUp /> : null}
       </div>
       {selected ? (
         <div className="timeline-end timeline-box mt-3 w-full max-w-xs text-start sm:hidden">
@@ -78,6 +78,24 @@ function StationStep({
       ) : null}
       {showAfter ? <hr className={afterComplete ? "bg-success" : undefined} /> : null}
     </li>
+  );
+}
+
+function ArrowDown() {
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute -top-2.5 left-1/2 -translate-x-1/2 border-x-[7px] border-x-transparent border-t-[8px] border-t-accent"
+    />
+  );
+}
+
+function ArrowUp() {
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 border-x-[7px] border-x-transparent border-b-[8px] border-b-accent"
+    />
   );
 }
 
