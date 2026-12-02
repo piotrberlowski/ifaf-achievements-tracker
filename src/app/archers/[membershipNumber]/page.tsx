@@ -32,9 +32,9 @@ export default async function ArcherProfilePage({ params }: ArcherRouteProps) {
 
   return (
     <ArcherPage>
-      <Link className="link inline-flex items-center gap-2 self-start" href="/gains">
+      <Link className="link inline-flex items-center gap-2 self-start" href="/archers">
         <ArrowLeftIcon aria-hidden="true" className="size-4" />
-        Back to GAINS
+        Back to Archers
       </Link>
       {archer ? (
         <>
