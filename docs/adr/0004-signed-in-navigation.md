@@ -6,13 +6,13 @@ Accepted
 
 ## Context
 
-The primary bar lists Home, Records, and GAINS Thresholds, and adds Me when a session has a user name. The account menu offers Permissions for an administrator and Sign Out. The home page remains the public introduction. The private archer page remains `/me`.
+The primary bar lists Home, Archers, Records, and GAINS Thresholds, and adds Me when a session has a user name. Archers opens the name search. The account menu offers Permissions for an administrator and Sign Out. The home page remains the public introduction. The private archer page remains `/me`.
 
 The account menu is drawn on a base surface inside the bar. The bar’s text colour is neutral-content, which is the foreground for the dark bar, not for that surface.
 
 ## Decision
 
-A signed-in primary bar leads with My Account to `/me` and does not list Home or Me. A signed-out primary bar still leads with Home to `/`.
+A signed-in primary bar leads with My Account to `/me` and does not list Home or Me. A signed-out primary bar still leads with Home to `/`. Both bars list Archers, which opens `/archers`.
 
 The account menu lists Account to `/me`, then About to `/`, then the existing Permissions and Sign Out actions. About is the home page.
 

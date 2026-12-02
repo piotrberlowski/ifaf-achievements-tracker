@@ -10,7 +10,7 @@ GAINS thresholds and standing records are already filtered by discipline and bow
 
 ## Decision
 
-The GAINS page searches by name or membership number and opens `/archers/[membershipNumber]`. That public page lists the records the membership currently holds and one progression track for each class and discipline with a GAINS score.
+The primary bar lists Archers for every visitor. Archers opens `/archers`, which searches by name or membership number and links to `/archers/[membershipNumber]`. The GAINS thresholds page does not host that search. The public page lists the records the membership currently holds and one progression track for each class and discipline with a GAINS score.
 
 `/me` shows the same sections plus the classification scorecard after an approved membership claim. The scorecard uses the existing discipline and bow query. A score is classified from every non-voided score in that round and class, because a later record does not change the band earned on the day.
 

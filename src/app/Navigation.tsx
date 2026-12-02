@@ -15,6 +15,9 @@ export default async function Navigation({ className }: { className?: string }) 
         {authenticated ? <Link href="/me">My Account</Link> : <Link href="/">Home</Link>}
       </li>
       <li>
+        <Link href="/archers">Archers</Link>
+      </li>
+      <li>
         <Link href="/records">Records</Link>
       </li>
       <li>

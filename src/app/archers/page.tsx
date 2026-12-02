@@ -6,7 +6,7 @@ import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Find an archer",
-  description: "Search GAINS by name or membership number.",
+  description: "Search archers by name or membership number.",
 };
 
 export default async function ArcherSearchPage({
@@ -20,13 +20,13 @@ export default async function ArcherSearchPage({
 
   return (
     <ArcherPage>
-      <Link className="link inline-flex items-center gap-2 self-start" href="/gains">
+      <Link className="link inline-flex items-center gap-2 self-start" href="/">
         <ArrowLeftIcon aria-hidden="true" className="size-4" />
-        Back to GAINS
+        Back to home
       </Link>
       <ArcherHero
         detail="Search by name or membership number to see the records an archer holds and their award progression."
-        eyebrow="GAINS search"
+        eyebrow="Archers"
         title="Find an archer"
       />
       <SearchForm term={term} />
