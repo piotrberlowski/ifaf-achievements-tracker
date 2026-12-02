@@ -12,7 +12,7 @@ export default async function Navigation({ className }: { className?: string }) 
   const links = (
     <>
       <li>
-        <Link href="/">Home</Link>
+        {authenticated ? <Link href="/me">My Account</Link> : <Link href="/">Home</Link>}
       </li>
       <li>
         <Link href="/records">Records</Link>
@@ -20,11 +20,6 @@ export default async function Navigation({ className }: { className?: string }) 
       <li>
         <Link href="/gains">GAINS Thresholds</Link>
       </li>
-      {authenticated ? (
-        <li>
-          <Link href="/me">Me</Link>
-        </li>
-      ) : null}
       {showPermissions && (
         <li>
           <Link href="/admin">Permissions</Link>

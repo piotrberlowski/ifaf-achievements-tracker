@@ -1,6 +1,7 @@
 import { TrackTimeline } from "@/components/TrackTimeline";
 import { nextRequirement, type HeldRecord, type ProgressionTrack } from "@/lib/gains/classify";
 import { formatShotDate } from "@/lib/gains/format";
+import { awardTracks } from "@/lib/reference/catalog";
 
 function genderName(gender: ProgressionTrack["gender"]): string {
   return gender === "female" ? "Female" : "Male";
@@ -82,29 +83,82 @@ export function Progression({ tracks }: { tracks: ProgressionTrack[] }) {
           <p>This archer has no scores on a GAINS track.</p>
         </div>
       ) : (
-        tracks.map((track) => <TrackCard key={`${track.classCode}-${track.awardTrackCode}`} track={track} />)
+        classGroups(tracks).map((group) => (
+          <ClassCard key={group[0]?.classCode} tracks={group} />
+        ))
       )}
     </section>
   );
 }
 
-function TrackCard({ track }: { track: ProgressionTrack }) {
+function classGroups(tracks: ProgressionTrack[]): ProgressionTrack[][] {
+  const groups: ProgressionTrack[][] = [];
+  for (const track of tracks) {
+    const current = groups.at(-1);
+    if (current?.[0]?.classCode === track.classCode) current.push(track);
+    else groups.push([track]);
+  }
+  return groups;
+}
+
+function ClassCard({ tracks }: { tracks: ProgressionTrack[] }) {
+  const sample = tracks[0];
+  if (!sample) return null;
+  const open = openTrackCode(tracks);
   return (
     <article className="rounded-2xl border border-base-300 bg-base-100 p-6 shadow-sm sm:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h3 className="text-xl font-bold">
-            {track.ageDivisionName} {genderName(track.gender)} {track.bowStyleName}
-          </h3>
-          <p className="mt-1 text-sm text-base-content/70">
-            <span className="font-mono">{track.classCode}</span>
-            {" · "}
-            {track.awardTrackName}
-          </p>
-        </div>
-        <p className="text-sm font-semibold text-accent">{nextRequirement(track)}</p>
+      <h3 className="text-xl font-bold">
+        {sample.ageDivisionName} {genderName(sample.gender)} {sample.bowStyleName}
+      </h3>
+      <p className="mt-1 font-mono text-sm text-base-content/70">{sample.classCode}</p>
+      <div className="tabs mt-6 gap-2 [&>.tab]:!rounded-full [&>.tab]:!border [&>.tab]:!border-base-300 [&>.tab]:!px-4 [&>input:checked]:!border-secondary [&>input:checked]:!bg-secondary [&>input:checked]:!font-semibold [&>input:checked]:!text-secondary-content">
+        {awardTracks.map((spec) => (
+          <TrackTab
+            checked={spec.code === open}
+            key={spec.code}
+            label={spec.name}
+            name={`class-track-${sample.classCode}`}
+            track={tracks.find((track) => track.awardTrackCode === spec.code)}
+          />
+        ))}
       </div>
-      <TrackTimeline stations={track.stations} />
     </article>
+  );
+}
+
+function openTrackCode(tracks: ProgressionTrack[]): string {
+  const present = awardTracks.find((spec) =>
+    tracks.some((track) => track.awardTrackCode === spec.code),
+  );
+  return present?.code ?? awardTracks[0].code;
+}
+
+function TrackTab({
+  checked,
+  label,
+  name,
+  track,
+}: {
+  checked: boolean;
+  label: string;
+  name: string;
+  track: ProgressionTrack | undefined;
+}) {
+  return (
+    <>
+      <input aria-label={label} className="tab" defaultChecked={checked} name={name} type="radio" />
+      <div className="tab-content pt-4">
+        {track ? <TrackBody track={track} /> : <p>No scores on this track.</p>}
+      </div>
+    </>
+  );
+}
+
+function TrackBody({ track }: { track: ProgressionTrack }) {
+  return (
+    <>
+      <p className="text-sm font-semibold text-accent">{nextRequirement(track)}</p>
+      <TrackTimeline stations={track.stations} />
+    </>
   );
 }

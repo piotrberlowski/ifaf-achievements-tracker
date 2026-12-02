@@ -20,18 +20,21 @@ export default function Account({
       </div>
       <ul
         tabIndex={0}
-        className="menu menu-sm dropdown-content z-1 mt-3 w-52 rounded-box bg-base-200 shadow"
+        className="menu menu-sm dropdown-content z-1 mt-3 w-52 rounded-box bg-base-200 p-2 text-base-content shadow"
       >
+        <li>
+          <Link href="/me">Account</Link>
+        </li>
+        <li>
+          <Link href="/">About</Link>
+        </li>
         {isAdmin && (
-          <li className="w-full p-0">
-            <Link className="btn btn-ghost btn-neutral btn-sm" href="/admin">
-              Permissions
-            </Link>
+          <li>
+            <Link href="/admin">Permissions</Link>
           </li>
         )}
-        <li className="w-full p-0">
+        <li>
           <button
-            className="btn btn-ghost btn-neutral btn-sm"
             onClick={() => {
               authClient
                 .signOut({
