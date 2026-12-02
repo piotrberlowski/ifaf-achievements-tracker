@@ -22,12 +22,14 @@ import type { ReactNode } from "react";
 export async function StandingBrowse({
   description,
   explorer,
+  lead,
   pathname,
   searchParams,
   title,
 }: {
   description: string;
   explorer: (records: StandingRecord[], initial: RecordView) => ReactNode;
+  lead?: ReactNode;
   pathname: "/gains" | "/records";
   searchParams: Promise<SearchParams>;
   title: string;
@@ -42,6 +44,7 @@ export async function StandingBrowse({
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-4 py-10 sm:px-6 sm:py-16">
       <BackLink />
       <Hero description={description} title={title} />
+      {lead}
       {parsed.errors.length > 0 ? <ErrorList errors={parsed.errors} /> : explorer(records, initialRecordView(parsed))}
     </div>
   );

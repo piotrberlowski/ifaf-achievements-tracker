@@ -20,6 +20,11 @@ export default async function Navigation({ className }: { className?: string }) 
       <li>
         <Link href="/gains">GAINS Thresholds</Link>
       </li>
+      {authenticated ? (
+        <li>
+          <Link href="/me">Me</Link>
+        </li>
+      ) : null}
       {showPermissions && (
         <li>
           <Link href="/admin">Permissions</Link>
