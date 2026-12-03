@@ -1,7 +1,7 @@
 import { ArcherHero, ArcherPage } from "@/components/ArcherPage";
 import { claimFormBlock, hasPending } from "@/lib/claims/offer";
 import { dublinToday, latestLastDay } from "@/lib/claims/term";
-import { claimsForUser } from "@/lib/membership-claims";
+import { claimsForUser, refusalForMembership } from "@/lib/membership-claims";
 import { getSession } from "@/lib/session";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -27,6 +27,7 @@ export default async function ClaimPage({ params }: ClaimRouteProps) {
   const today = dublinToday(new Date());
   const claims = await claimsForUser(session.user.id);
   const blocked = claimFormBlock(claims, today);
+  const refusal = await refusalForMembership(session.user.id, membershipNumber);
   return (
     <ArcherPage>
       <Link className="link inline-flex items-center gap-2 self-start" href={`/archers/${membershipNumber}`}>
@@ -37,6 +38,11 @@ export default async function ClaimPage({ params }: ClaimRouteProps) {
         eyebrow="Membership claim"
         title={`Claim ${membershipNumber}`}
       />
+      {refusal ? (
+        <p>
+          Membership {refusal.membershipNumber} was refused. {refusal.reason ?? "No reason was recorded."}
+        </p>
+      ) : null}
       {blocked ? (
         <p>{blocked}</p>
       ) : (
