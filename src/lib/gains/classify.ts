@@ -1,5 +1,6 @@
 import { awardTracks, genders } from "../reference/catalog.ts";
 import { gainsCutoffs, scoreCutoff } from "./cutoffs.ts";
+import { progressTargets, type ProgressTarget } from "./targets.ts";
 
 export type Gender = "male" | "female";
 export type Band = "bronze" | "silver" | "gold" | "star";
@@ -67,6 +68,7 @@ export type ProgressionTrack = {
   awardTrackCode: string;
   awardTrackName: string;
   stations: ProgressStation[];
+  targets: ProgressTarget[];
 };
 
 export type PinConfirmation = {
@@ -245,6 +247,7 @@ export function buildTracks(scores: readonly ClassifiedScore[]): ProgressionTrac
       awardTrackCode: sample.awardTrackCode,
       awardTrackName: sample.awardTrackName,
       stations: fillStations(group),
+      targets: progressTargets(sample.awardTrackCode, []),
     };
   });
 

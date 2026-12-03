@@ -88,6 +88,15 @@
   outline-color: var(--color-neutral-content);
 }
 
+/* The account menu sits inside the bar. Keep its panel on a base surface. */
+@utility ifaf-account-menu {
+  background-color: var(--color-base-100);
+  color: var(--color-base-content);
+  & :where(a, button) {
+    color: var(--color-base-content);
+  }
+}
+
 html {
   scrollbar-gutter: stable;
 }

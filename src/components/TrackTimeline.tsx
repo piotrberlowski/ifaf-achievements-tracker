@@ -1,16 +1,23 @@
 "use client";
 
-import { stationLabel, type ProgressStation } from "@/lib/gains/classify";
+import { stationLabel, type ProgressStation, type StationLevel } from "@/lib/gains/classify";
 import { formatShotDate } from "@/lib/gains/format";
+import { stationTargetScore, type ProgressTarget, type TargetLevel } from "@/lib/gains/targets";
 import { useState, type CSSProperties } from "react";
 
-export function TrackTimeline({ stations }: { stations: ProgressStation[] }) {
+export function TrackTimeline({
+  stations,
+  targets,
+}: {
+  stations: ProgressStation[];
+  targets: ProgressTarget[];
+}) {
   const [selected, setSelected] = useState(() => currentStationIndex(stations));
   const station = stations[selected];
 
   return (
-    <div className="mt-8">
-      <ul className="timeline timeline-vertical w-full sm:timeline-horizontal">
+    <div className="mt-8 w-full max-w-full">
+      <ol className="grid w-full grid-cols-6">
         {stations.map((item, index) => (
           <StationStep
             key={item.level}
@@ -21,13 +28,16 @@ export function TrackTimeline({ stations }: { stations: ProgressStation[] }) {
             showAfter={index < stations.length - 1}
             showBefore={index > 0}
             station={item}
-            surpassed={laterPinIssued(stations, index)}
           />
         ))}
-      </ul>
+      </ol>
       {station ? (
-        <div className="mt-6 hidden rounded-2xl border border-base-300 bg-base-200/40 p-4 sm:block">
-          <StationDetail station={station} surpassed={laterPinIssued(stations, selected)} />
+        <div className="mt-4 rounded-2xl border border-base-300 bg-base-200 p-4 text-base-content">
+          <StationDetail
+            station={station}
+            surpassed={laterPinIssued(stations, selected)}
+            targets={targets}
+          />
         </div>
       ) : null}
     </div>
@@ -42,7 +52,6 @@ function StationStep({
   showAfter,
   showBefore,
   station,
-  surpassed,
 }: {
   afterComplete: boolean;
   beforeComplete: boolean;
@@ -51,52 +60,38 @@ function StationStep({
   showAfter: boolean;
   showBefore: boolean;
   station: ProgressStation;
-  surpassed: boolean;
 }) {
   const label = station.level === "start" ? "Start" : stationLabel(station.level);
   return (
-    <li>
-      {showBefore ? <hr className={beforeComplete ? "bg-success" : undefined} /> : null}
+    <li className="min-w-0">
       <button
         aria-label={`${label}, ${progressText(station)}`}
         aria-pressed={selected}
-        className={`timeline-start relative mb-3 rounded-full px-2 py-0.5 text-sm font-semibold ${selected ? "bg-secondary text-secondary-content" : ""}`}
+        className="flex w-full min-w-0 flex-col items-center"
         onClick={onSelect}
         type="button"
       >
-        {selected ? <ArrowDown /> : null}
-        {label}
+        <span
+          className={`max-w-full rounded-full px-0.5 text-center text-[clamp(0.625rem,2.5vw,0.875rem)] leading-tight font-semibold whitespace-nowrap ${selected ? "bg-secondary text-secondary-content" : "text-base-content"}`}
+        >
+          {label}
+        </span>
+        <span className="relative mt-2 flex h-12 w-full items-center justify-center sm:h-16">
+          {showBefore ? <StationLine complete={beforeComplete} side="left" /> : null}
+          {showAfter ? <StationLine complete={afterComplete} side="right" /> : null}
+          <span className="relative z-10 rounded-full bg-base-100">
+            <StationProgress station={station} />
+          </span>
+        </span>
       </button>
-      <div className="timeline-middle relative" onClick={onSelect}>
-        <StationProgress station={station} />
-        {selected ? <ArrowUp /> : null}
-      </div>
-      {selected ? (
-        <div className="timeline-end timeline-box mt-3 w-full max-w-xs text-start sm:hidden">
-          <StationDetail station={station} surpassed={surpassed} />
-        </div>
-      ) : null}
-      {showAfter ? <hr className={afterComplete ? "bg-success" : undefined} /> : null}
     </li>
   );
 }
 
-function ArrowDown() {
-  return (
-    <span
-      aria-hidden="true"
-      className="absolute -top-2.5 left-1/2 -translate-x-1/2 border-x-[7px] border-x-transparent border-t-[8px] border-t-accent"
-    />
-  );
-}
-
-function ArrowUp() {
-  return (
-    <span
-      aria-hidden="true"
-      className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 border-x-[7px] border-x-transparent border-b-[8px] border-b-accent"
-    />
-  );
+function StationLine({ complete, side }: { complete: boolean; side: "left" | "right" }) {
+  const place = side === "left" ? "left-0" : "right-0";
+  const tone = complete ? "bg-success" : "bg-base-300";
+  return <span aria-hidden="true" className={`absolute ${place} h-1 w-1/2 ${tone}`} />;
 }
 
 function StationProgress({ station }: { station: ProgressStation }) {
@@ -104,23 +99,35 @@ function StationProgress({ station }: { station: ProgressStation }) {
   const label = station.level === "start" ? "Start" : stationLabel(station.level);
   return (
     <div className="inline-grid">
-      <div aria-hidden="true" className="radial-progress col-start-1 row-start-1 text-base-content/20" style={ringStyle(100)} />
+      <div
+        aria-hidden="true"
+        className="radial-progress col-start-1 row-start-1 text-base-content/20 [--size:2rem] [--thickness:3px] sm:[--size:3.5rem]"
+        style={ringStyle(100)}
+      />
       <div
         aria-label={`${label}, ${progressText(station)}`}
         aria-valuemax={100}
         aria-valuemin={0}
         aria-valuenow={value}
-        className={`radial-progress col-start-1 row-start-1 ${progressTone(station)}`}
+        className={`radial-progress col-start-1 row-start-1 [--size:2rem] [--thickness:3px] sm:[--size:3.5rem] ${progressTone(station)}`}
         role="progressbar"
         style={ringStyle(value)}
       >
-        <span className="text-sm font-bold text-base-content">{progressText(station)}</span>
+        <span className="text-[0.65rem] leading-none font-bold text-base-content sm:text-sm">{progressText(station)}</span>
       </div>
     </div>
   );
 }
 
-function StationDetail({ station, surpassed }: { station: ProgressStation; surpassed: boolean }) {
+function StationDetail({
+  station,
+  surpassed,
+  targets,
+}: {
+  station: ProgressStation;
+  surpassed: boolean;
+  targets: ProgressTarget[];
+}) {
   const label = station.level === "start" ? "Start" : stationLabel(station.level);
   return (
     <>
@@ -129,38 +136,62 @@ function StationDetail({ station, surpassed }: { station: ProgressStation; surpa
         {station.confirmation === "issued" ? <span className="badge badge-success badge-sm">Issued</span> : null}
         {station.confirmation === "pending" ? <span className="badge badge-warning badge-sm">Pending</span> : null}
       </div>
+      <RoundTargets level={station.level} targets={targets} />
       <StationScores station={station} surpassed={surpassed} />
     </>
   );
 }
 
+function RoundTargets({ level, targets }: { level: StationLevel; targets: ProgressTarget[] }) {
+  if (level === "start" || targets.length === 0) return null;
+  return (
+    <ul className="mt-3 flex flex-col gap-1 text-sm">
+      {targets.map((target) => (
+        <RoundTarget key={target.roundCode} level={level} target={target} />
+      ))}
+    </ul>
+  );
+}
+
+function RoundTarget({ level, target }: { level: TargetLevel; target: ProgressTarget }) {
+  const score = stationTargetScore(level, target);
+  return (
+    <li>
+      <span className="font-semibold">{target.roundName}</span>
+      {score === null ? <span> · No standing record</span> : <span className="font-semibold"> · {score}</span>}
+    </li>
+  );
+}
+
 function StationScores({ station, surpassed }: { station: ProgressStation; surpassed: boolean }) {
   if (station.level === "start") {
-    return <p className="mt-1 text-sm text-base-content/70">The track begins here.</p>;
+    return <p className="mt-1 text-sm">The track begins here.</p>;
   }
   if (surpassed && station.slots.every((slot) => !slot.filled)) {
-    return <p className="mt-1 text-sm text-base-content/70">Surpassed</p>;
+    return <p className="mt-3 text-sm">Surpassed</p>;
   }
   return (
-    <ul className={station.level === "hotshot" ? "mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-sm" : "mt-2 flex flex-col gap-1 text-sm"}>
+    <ul className={station.level === "hotshot" ? "mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm" : "mt-3 flex flex-col gap-1 text-sm"}>
       {station.slots.map((slot, index) => (
         <li key={`${station.level}-${index}`}>
-          {slot.filled ? (
-            <>
-              <span className="font-semibold">{slot.score}</span>
-              <span className="text-base-content/70"> · {formatShotDate(slot.shotOn)}</span>
-            </>
-          ) : (
-            <span className="text-base-content/50">{surpassed ? "Surpassed" : "Open"}</span>
-          )}
+          {slot.filled ? <FilledScore score={slot.score} shotOn={slot.shotOn} /> : <span>{surpassed ? "Surpassed" : "Open"}</span>}
         </li>
       ))}
     </ul>
   );
 }
 
+function FilledScore({ score, shotOn }: { score: number | null; shotOn: string | null }) {
+  return (
+    <>
+      <span className="font-semibold">{score}</span>
+      <span> · {formatShotDate(shotOn)}</span>
+    </>
+  );
+}
+
 function ringStyle(value: number): CSSProperties {
-  return { "--value": value, "--size": "3.5rem", "--thickness": "4px" } as CSSProperties;
+  return { "--value": value } as CSSProperties;
 }
 
 function currentStationIndex(stations: ProgressStation[]): number {

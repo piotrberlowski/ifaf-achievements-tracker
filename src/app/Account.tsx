@@ -15,12 +15,18 @@ export default function Account({
 
   return (
     <div className="dropdown dropdown-end">
-      <div tabIndex={0} role="button" className="btn btn-ghost ifaf-bar-control btn-sm">
+      <div
+        aria-haspopup="menu"
+        aria-label={name ? `${name}, account menu` : "Account menu"}
+        className="btn btn-ghost ifaf-bar-control btn-sm"
+        role="button"
+        tabIndex={0}
+      >
         {name || "Unauthenticated"}
       </div>
       <ul
         tabIndex={0}
-        className="menu menu-sm dropdown-content z-1 mt-3 w-52 rounded-box bg-base-200 p-2 text-base-content shadow"
+        className="menu menu-sm dropdown-content ifaf-account-menu z-1 mt-3 w-52 rounded-box bg-base-100 p-2 text-base-content shadow"
       >
         <li>
           <Link href="/me">Account</Link>
