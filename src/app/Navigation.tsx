@@ -1,5 +1,5 @@
 import Account from "./Account";
-import { getSession, isSystemAdmin } from "@/lib/session";
+import { getSession, holdsPermission, isSystemAdmin } from "@/lib/session";
 import { Bars3CenterLeftIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import { version } from "../../package.json";
@@ -8,6 +8,7 @@ export default async function Navigation({ className }: { className?: string }) 
   const session = await getSession();
   const authenticated = !!session?.user.name;
   const showPermissions = await isSystemAdmin();
+  const showClaims = await holdsPermission("claims.approve");
 
   const links = (
     <>
@@ -23,6 +24,11 @@ export default async function Navigation({ className }: { className?: string }) 
       <li>
         <Link href="/gains">GAINS Thresholds</Link>
       </li>
+      {showClaims && (
+        <li>
+          <Link href="/claims">Claims</Link>
+        </li>
+      )}
       {showPermissions && (
         <li>
           <Link href="/admin">Permissions</Link>
@@ -58,7 +64,7 @@ export default async function Navigation({ className }: { className?: string }) 
       </div>
       <div className="navbar-end text-neutral-content">
         {authenticated ? (
-          <Account isAdmin={showPermissions} name={session?.user.name} />
+          <Account canReview={showClaims} isAdmin={showPermissions} name={session?.user.name} />
         ) : (
           <Link className="btn btn-ghost ifaf-bar-control btn-sm" href="/login">
             Sign In

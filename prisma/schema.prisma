@@ -385,6 +385,8 @@ model MembershipClaim {
   membershipNumber String
   personId         String?
   status           ClaimStatus @default(pending)
+  validUntil       DateTime    @db.Date
+  proofPath        String?
   reviewedById     String?
   reviewedAt       DateTime?
   createdAt        DateTime    @default(now())

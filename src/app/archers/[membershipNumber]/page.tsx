@@ -1,6 +1,7 @@
 import { ArcherAchievements } from "@/components/ArcherAchievements";
 import { ArcherHero, ArcherPage } from "@/components/ArcherPage";
-import { loadArcher } from "@/lib/archer";
+import { loadPublicArcher } from "@/lib/archer";
+import { ClaimControl } from "./claim-control";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -13,7 +14,7 @@ type ArcherRouteProps = {
 
 export async function generateMetadata({ params }: ArcherRouteProps): Promise<Metadata> {
   const { membershipNumber } = await params;
-  const archer = await loadArcher(membershipNumber);
+  const archer = await loadPublicArcher(membershipNumber);
   if (!archer) {
     return {
       title: "Archer not found",
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: ArcherRouteProps): Promise<Me
 
 export default async function ArcherProfilePage({ params }: ArcherRouteProps) {
   const { membershipNumber } = await params;
-  const archer = await loadArcher(membershipNumber);
+  const archer = await loadPublicArcher(membershipNumber);
 
   return (
     <ArcherPage>
@@ -43,6 +44,7 @@ export default async function ArcherProfilePage({ params }: ArcherRouteProps) {
             eyebrow="Archer"
             title={archer.name}
           />
+          <ClaimControl membershipNumber={archer.membershipNumber} />
           <ArcherAchievements records={archer.records} tracks={archer.tracks} />
         </>
       ) : (

@@ -1,4 +1,5 @@
 import type { DivisionGender, Prisma, RecordStanding } from "@prisma/client";
+import { unstable_cache } from "next/cache";
 import { cache } from "react";
 import { targetsForClass, type ClassStanding } from "./gains/targets.ts";
 import { getPrisma } from "./prisma.ts";
@@ -87,6 +88,21 @@ export const loadArcher = cache(async (membershipNumber: string): Promise<Archer
     scorecard,
   };
 });
+
+export const loadPublicArcher = unstable_cache(
+  async (membershipNumber: string): Promise<ArcherProfile | null> => {
+    const archer = await loadArcher(membershipNumber);
+    if (!archer) return null;
+    return {
+      membershipNumber: archer.membershipNumber,
+      name: archer.name,
+      records: archer.records,
+      tracks: archer.tracks,
+    };
+  },
+  ["public-archer"],
+  { revalidate: 3600 },
+);
 
 export async function searchArchers(raw: string): Promise<ArcherMatch[]> {
   const terms = searchTerms(raw);

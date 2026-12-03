@@ -3,7 +3,8 @@
     "src/lib/reference",
     "src/lib/search",
     "src/lib/gains",
-    "src/lib/records"
+    "src/lib/records",
+    "src/lib/claims"
   ],
   "use": [],
   "adapters": ["src/lib", "src/lib/import", "prisma", "scripts"],

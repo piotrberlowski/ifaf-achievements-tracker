@@ -7,9 +7,11 @@ import { useRouter } from "next/navigation";
 export default function Account({
   name,
   isAdmin,
+  canReview,
 }: {
   name?: string | null;
   isAdmin: boolean;
+  canReview: boolean;
 }) {
   const router = useRouter();
 
@@ -34,6 +36,11 @@ export default function Account({
         <li>
           <Link href="/">About</Link>
         </li>
+        {canReview && (
+          <li>
+            <Link href="/claims">Claims</Link>
+          </li>
+        )}
         {isAdmin && (
           <li>
             <Link href="/admin">Permissions</Link>
