@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: achievements-tracker
+spec:
+  template:
+    spec:
+      containers:
+        - name: achievements-tracker
+          volumeMounts:
+            - name: env-file
+              mountPath: /app/.env.local
+              subPath: .env.local
+              readOnly: true
+      volumes:
+        - name: env-file
+          secret:
+            secretName: achievements-tracker-env
+            items:
+              - key: .env.local
+                path: .env.local

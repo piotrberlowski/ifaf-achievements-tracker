@@ -10,3 +10,4 @@ Decisions about this application live here. Numbers start at 0001. Status is `Ac
 | [0004](0004-signed-in-navigation.md) | Signed-in navigation |
 | [0005](0005-progress-targets.md) | Progress targets |
 | [0006](0006-membership-claim-term.md) | Membership claim term |
+| [0007](0007-minikube-deployment.md) | Minikube deployment |
