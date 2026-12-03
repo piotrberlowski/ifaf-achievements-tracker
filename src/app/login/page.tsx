@@ -1,12 +1,14 @@
 import LoginProviderForm from "./LoginProviderForm";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Suspense } from "react";
 
 export const metadata: Metadata = {
   title: "Sign in",
 };
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  await connection();
   const providers = [
     process.env.AUTH_GOOGLE_ID &&
       process.env.AUTH_GOOGLE_SECRET && { id: "google", name: "Google" },

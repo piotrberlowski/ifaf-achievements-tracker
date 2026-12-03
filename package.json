@@ -1,11 +1,12 @@
 {
   "name": "ifaf-achievements-tracker",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "scripts": {
     "dev": "prisma generate && next dev",
     "build": "prisma generate && next build",
     "start": "next start",
+    "image:build": "docker build -t achievements-tracker:local --target runner . && docker build -t achievements-tracker:migrate --target migrate .",
     "lint": "eslint",
     "postinstall": "prisma generate",
     "db:migrate": "dotenv -e .env.local --override -- prisma migrate dev",

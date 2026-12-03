@@ -74,3 +74,49 @@ pnpm db:seed
 `pnpm import:ifaf` loads the current GAINS and records workbooks as already-approved history. Those approvals are recorded as the Membership Secretary (`membersec@ifaf.ie`). Pins already handed out in the tracker columns are stored as `issued`. Pass `--gains` and `--records`, or set `IFAF_GAINS_XLSX` and `IFAF_RECORDS_XLSX`. The membership number is the one in the workbook, without the `IRE_` prefix. Each run clears the imported people, scores, competitions, and pins first, then loads the workbooks again. Reference rows and the Membership Secretary user stay.
 
 `migrate dev` needs a local Postgres server that can create a shadow database next to the development database.
+
+## Minikube
+
+`pnpm image:build` builds two images and does not copy `.env.local` or `.env.production.local` into either. `achievements-tracker:local` is the Next.js standalone server. `achievements-tracker:migrate` runs `prisma migrate deploy`.
+
+```bash
+pnpm image:build
+minikube image load achievements-tracker:local
+minikube image load achievements-tracker:migrate
+```
+
+`deploy/k8s/base` runs two pods behind a NodePort Service.
+
+`service-gains` deploys into that namespace. Both Postgres URLs come from the existing Secret `postgres-gains`. `.env.minikube.local` is `.env.local` with those Postgres variables removed, mounted at `/app/.env.local`. Next.js loads that file, and the Secret values stay in place because they are already set. The app mounts `postgres-ca` at `/etc/cnpg/ca.crt` and sets `NODE_EXTRA_CA_CERTS` to that file. That Secret holds only the CloudNativePG `ca.crt`. A pod in `service-gains` cannot mount the Secret from the `storage` namespace.
+
+```bash
+kubectl -n storage get secret postgres-ca -o jsonpath='{.data.ca\.crt}' | base64 -d > /tmp/cnpg-ca.crt
+kubectl -n service-gains create secret generic postgres-ca --from-file=ca.crt=/tmp/cnpg-ca.crt --dry-run=client -o yaml | kubectl apply -f -
+rm /tmp/cnpg-ca.crt
+```
+
+The overlay includes the Job `achievements-tracker-migrate`. It uses `achievements-tracker:migrate` and the same `postgres-gains` `uri`. The app container does not migrate. Apply starts the Job and the Deployment together. Delete the previous Job first, because a Job pod template cannot be changed in place.
+
+```bash
+kubectl -n service-gains delete job achievements-tracker-migrate --ignore-not-found
+kubectl kustomize deploy/k8s/overlays/service-gains --load-restrictor=LoadRestrictionsNone | kubectl apply -f -
+kubectl -n service-gains wait --for=condition=complete job/achievements-tracker-migrate --timeout=180s
+```
+
+`neon` mounts `.env.production.local` at `/app/.env.local`. Next.js loads that file with its dotenv loader.
+
+```bash
+kubectl kustomize deploy/k8s/overlays/neon --load-restrictor=LoadRestrictionsNone | kubectl apply -f -
+```
+
+`--load-restrictor=LoadRestrictionsNone` is the supported opt-in for reading a file outside the overlay directory. `kubectl apply -k` cannot pass that flag, so a build that reads an env file is piped into apply.
+
+The Neon overlay does not migrate. The gains Job applies migrations that are already in the image. It does not write new ones.
+
+Open the app on `http://localhost:3000` so sign-in matches the existing callback host:
+
+```bash
+kubectl -n service-gains port-forward svc/achievements-tracker 3000:3000
+```
+
+`GET /api/health` is the readiness check.
