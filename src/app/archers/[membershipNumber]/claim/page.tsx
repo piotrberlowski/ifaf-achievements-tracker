@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: ClaimRouteProps): Promise<Met
   const membershipNumber = cleanNumber(await params);
   return {
     title: `Claim ${membershipNumber}`,
-    description: `Submit a proof image and a last day for membership ${membershipNumber}.`,
+    description: `Provide a photo or a screenshot of your active IFAF membership card and set the renewal date for membership ${membershipNumber}.`,
   };
 }
 
@@ -34,7 +34,12 @@ export default async function ClaimPage({ params }: ClaimRouteProps) {
         Back to the public page
       </Link>
       <ArcherHero
-        detail={`Membership ${membershipNumber}. The number comes from the public page.`}
+        detail={
+          <>
+            Please provide a photo or a screenshot of your <strong>active</strong> IFAF membership card and set
+            the membership renewal date.
+          </>
+        }
         eyebrow="Membership claim"
         title={`Claim ${membershipNumber}`}
       />

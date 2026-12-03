@@ -21,11 +21,11 @@ export function realCalendarDay(value: string): boolean {
 }
 
 export function archerLastDayError(today: string, chosen: string): string | null {
-  if (!chosen) return "Choose a last day.";
-  if (!realCalendarDay(chosen)) return "Choose a real last day.";
+  if (!chosen) return "Choose a membership renewal date.";
+  if (!realCalendarDay(chosen)) return "Choose a real renewal date.";
   if (chosen < today) return "Choose today or a later day.";
   const latest = latestLastDay(today);
-  if (chosen > latest) return `The latest last day is ${latest}.`;
+  if (chosen > latest) return `The latest renewal date is ${latest}.`;
   return null;
 }
 

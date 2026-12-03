@@ -50,7 +50,7 @@ export function pendingForNumber(claims: ClaimSnapshot[], membershipNumber: stri
 export function claimFormBlock(claims: ClaimSnapshot[], today: string): string | null {
   const current = accountInForce(claims, today);
   if (!current) return null;
-  return `This account already has a claim in force through ${current.validUntil}. The form opens again the day after that last day.`;
+  return `This account already has a claim in force through ${current.validUntil}. The form opens again the day after that renewal date.`;
 }
 
 export function secondInForceError(

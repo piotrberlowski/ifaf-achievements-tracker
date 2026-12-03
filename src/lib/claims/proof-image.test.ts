@@ -20,7 +20,7 @@ describe("proof image", () => {
   });
 
   it("refuses a missing file, another type, and a larger file", () => {
-    assert.equal(proofImageError(new Uint8Array(), "image/jpeg"), "Choose a proof image.");
+    assert.equal(proofImageError(new Uint8Array(), "image/jpeg"), "Choose a photo or a screenshot of your membership card.");
     assert.equal(proofImageError(jpeg(32), "image/heic"), "Use a JPEG, PNG, or WebP image.");
     assert.equal(proofImageError(jpeg(PROOF_LIMIT + 1), "image/jpeg"), "Use an image of at most 5 MiB.");
   });

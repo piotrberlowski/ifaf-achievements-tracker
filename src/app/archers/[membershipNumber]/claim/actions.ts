@@ -50,7 +50,7 @@ async function storeClaim(input: {
     proofPath = await storeProof(`${input.userId}-${input.membershipNumber}`, input.bytes, input.mediaType);
   } catch (error) {
     console.error("The proof image could not be stored.", error);
-    return { message: "The proof image could not be stored." };
+    return { message: "The membership card image could not be stored." };
   }
   const saved = await replaceOrCreateClaim({
     userId: input.userId,
@@ -76,7 +76,7 @@ async function readProofFile(
 ): Promise<{ message: string; bytes: Uint8Array; mediaType: string }> {
   const file = formData.get("proof");
   if (!(file instanceof File) || file.size === 0) {
-    return { message: "Choose a proof image.", bytes: new Uint8Array(), mediaType: "" };
+    return { message: "Choose a photo or a screenshot of your membership card.", bytes: new Uint8Array(), mediaType: "" };
   }
   const bytes = new Uint8Array(await file.arrayBuffer());
   const message = proofImageError(bytes, file.type);
