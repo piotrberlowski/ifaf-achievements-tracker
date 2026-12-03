@@ -1,4 +1,4 @@
-# ADR-0005: Membership claim term
+# ADR-0006: Membership claim term
 
 ## Status
 
