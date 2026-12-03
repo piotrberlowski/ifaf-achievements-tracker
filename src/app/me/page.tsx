@@ -83,12 +83,12 @@ function EmptyAccount() {
   return (
     <ArcherPage>
       <ArcherHero
-        detail="Find your membership from Archers. This page stays empty until a claim is approved and still in force."
+        detail="Search for your name or membership number. Open your public page and choose This is Me to send a proof of membership."
         eyebrow="Your archery"
         title="Your archery"
       >
         <Link className="btn btn-primary" href="/archers">
-          Archers
+          Search archers
         </Link>
       </ArcherHero>
     </ArcherPage>
