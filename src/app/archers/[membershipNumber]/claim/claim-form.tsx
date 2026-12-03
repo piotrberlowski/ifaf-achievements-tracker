@@ -28,7 +28,7 @@ export function ClaimForm({
         Membership number <span className="font-mono font-normal">{membershipNumber}</span>
       </p>
       <label className="mt-6 flex flex-col gap-2 text-sm font-semibold" htmlFor="claim-last-day">
-        Last day
+        Membership renewal date
         <input
           aria-describedby="claim-last-day-help"
           className="input w-full font-normal"
@@ -41,10 +41,10 @@ export function ClaimForm({
         />
       </label>
       <p className="mt-2 text-sm" id="claim-last-day-help">
-        The latest last day is {latest}. That day is included.
+        The latest renewal date is {latest}. That day is included.
       </p>
       <label className="mt-6 flex flex-col gap-2 text-sm font-semibold" htmlFor="claim-proof">
-        Proof image
+        Membership card
         <input
           accept="image/jpeg,image/png,image/webp"
           aria-describedby="claim-proof-help"

@@ -1,7 +1,7 @@
 export const PROOF_LIMIT = 5 * 1024 * 1024;
 
 export function proofImageError(bytes: Uint8Array, mediaType: string): string | null {
-  if (bytes.byteLength === 0) return "Choose a proof image.";
+  if (bytes.byteLength === 0) return "Choose a photo or a screenshot of your membership card.";
   if (bytes.byteLength > PROOF_LIMIT) return "Use an image of at most 5 MiB.";
   if (!knownImage(bytes, mediaType)) return "Use a JPEG, PNG, or WebP image.";
   return null;

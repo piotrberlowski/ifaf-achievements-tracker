@@ -15,7 +15,7 @@ export function ArcherHero({
   title,
 }: {
   children?: ReactNode;
-  detail: string;
+  detail: ReactNode;
   eyebrow: string;
   title: string;
 }) {

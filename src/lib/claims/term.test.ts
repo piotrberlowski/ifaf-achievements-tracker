@@ -18,7 +18,7 @@ describe("dublin claim term", () => {
     assert.equal(latestLastDay("2026-12-02"), "2027-12-03");
     assert.equal(archerLastDayError("2026-12-02", "2027-12-03"), null);
     assert.equal(archerLastDayError("2026-12-02", "2026-12-02"), null);
-    assert.equal(archerLastDayError("2026-12-02", "2027-12-04"), "The latest last day is 2027-12-03.");
+    assert.equal(archerLastDayError("2026-12-02", "2027-12-04"), "The latest renewal date is 2027-12-03.");
     assert.equal(archerLastDayError("2026-12-02", "2026-12-01"), "Choose today or a later day.");
   });
 
