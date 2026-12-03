@@ -1,5 +1,6 @@
-import type { DivisionGender, Prisma } from "@prisma/client";
+import type { DivisionGender, Prisma, RecordStanding } from "@prisma/client";
 import { cache } from "react";
+import { targetsForClass, type ClassStanding } from "./gains/targets.ts";
 import { getPrisma } from "./prisma.ts";
 import {
   applyPinConfirmations,
@@ -68,9 +69,10 @@ export const loadArcher = cache(async (membershipNumber: string): Promise<Archer
     }),
   ]);
   const described = describeScores(scores);
-  const [history, records] = await Promise.all([
+  const [history, records, standings] = await Promise.all([
     loadHistory(described.keys),
     loadHeld(person.id),
+    loadClassStandings(described.shots),
   ]);
   const scorecard = classifyScores(described.shots, history).sort(byShotDesc);
   const confirmations = awards.map(toConfirmation);
@@ -78,7 +80,10 @@ export const loadArcher = cache(async (membershipNumber: string): Promise<Archer
     membershipNumber: person.membershipNumber,
     name: currentArcherName(person.names),
     records,
-    tracks: applyPinConfirmations(buildTracks(scorecard), confirmations),
+    tracks: withStandingTargets(
+      applyPinConfirmations(buildTracks(scorecard), confirmations),
+      standings,
+    ),
     scorecard,
   };
 });
@@ -185,6 +190,65 @@ function toHistory(score: ScoreRow): HistoricalScore[] {
     },
   ];
 }
+
+async function loadClassStandings(shots: readonly ArcherScore[]): Promise<RecordStanding[]> {
+  const classes = shotClasses(shots);
+  if (classes.length === 0) return [];
+  return getPrisma().recordStanding.findMany({
+    where: {
+      displayOnly: false,
+      OR: classes.map((item) => ({
+        bowCode: item.bowStyleCode,
+        ageCode: item.ageDivisionCode,
+        gender: item.gender,
+      })),
+    },
+  });
+}
+
+function shotClasses(shots: readonly ArcherScore[]): ClassCode[] {
+  const classes = new Map<string, ClassCode>();
+  for (const shot of shots) {
+    if (!trackShot(shot)) continue;
+    const key = `${shot.bowStyleCode}\0${shot.ageDivisionCode}\0${shot.gender}`;
+    if (classes.has(key)) continue;
+    classes.set(key, {
+      bowStyleCode: shot.bowStyleCode,
+      ageDivisionCode: shot.ageDivisionCode,
+      gender: shot.gender,
+    });
+  }
+  return [...classes.values()];
+}
+
+function trackShot(shot: ArcherScore): boolean {
+  return !shot.displayOnly && shot.countsForGains && shot.awardTrackCode !== "";
+}
+
+function withStandingTargets(tracks: ProgressionTrack[], rows: readonly RecordStanding[]): ProgressionTrack[] {
+  const standings = rows.map(toClassStanding);
+  return tracks.map((track) => ({
+    ...track,
+    targets: targetsForClass(track, standings),
+  }));
+}
+
+function toClassStanding(row: RecordStanding): ClassStanding {
+  return {
+    roundCode: row.roundCode,
+    score: row.score,
+    awardTrackCode: row.awardTrackCode,
+    bowCode: row.bowCode,
+    ageCode: row.ageCode,
+    gender: row.gender,
+  };
+}
+
+type ClassCode = {
+  bowStyleCode: string;
+  ageDivisionCode: string;
+  gender: Gender;
+};
 
 async function loadHeld(personId: string): Promise<HeldRecord[]> {
   const rows = await getPrisma().recordStanding.findMany({

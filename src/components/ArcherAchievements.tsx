@@ -158,7 +158,7 @@ function TrackBody({ track }: { track: ProgressionTrack }) {
   return (
     <>
       <p className="text-sm font-semibold text-accent">{nextRequirement(track)}</p>
-      <TrackTimeline stations={track.stations} />
+      <TrackTimeline stations={track.stations} targets={track.targets} />
     </>
   );
 }
