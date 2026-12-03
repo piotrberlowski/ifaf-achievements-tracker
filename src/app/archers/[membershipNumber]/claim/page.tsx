@@ -1,5 +1,5 @@
 import { ArcherHero, ArcherPage } from "@/components/ArcherPage";
-import { claimFormBlock, hasPending } from "@/lib/claims/offer";
+import { claimFormBlock, hasPending, pendingForNumber } from "@/lib/claims/offer";
 import { dublinToday, latestLastDay } from "@/lib/claims/term";
 import { claimsForUser, refusalForMembership } from "@/lib/membership-claims";
 import { getSession } from "@/lib/session";
@@ -43,6 +43,7 @@ export default async function ClaimPage({ params }: ClaimRouteProps) {
           Membership {refusal.membershipNumber} was refused. {refusal.reason ?? "No reason was recorded."}
         </p>
       ) : null}
+      {pendingForNumber(claims, membershipNumber) ? <p>This claim is pending review.</p> : null}
       {blocked ? (
         <p>{blocked}</p>
       ) : (
