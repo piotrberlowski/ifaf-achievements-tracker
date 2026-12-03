@@ -36,7 +36,15 @@ export function accountView(claim: ClaimSnapshot | null, today: string): Account
 }
 
 export function hasPending(claims: ClaimSnapshot[]): boolean {
-  return claims.some((claim) => claim.status === "pending");
+  return pendingClaim(claims) !== null;
+}
+
+export function pendingClaim(claims: ClaimSnapshot[]): ClaimSnapshot | null {
+  return claims.find((claim) => claim.status === "pending") ?? null;
+}
+
+export function pendingForNumber(claims: ClaimSnapshot[], membershipNumber: string): boolean {
+  return claims.some((claim) => claim.status === "pending" && claim.membershipNumber === membershipNumber);
 }
 
 export function claimFormBlock(claims: ClaimSnapshot[], today: string): string | null {

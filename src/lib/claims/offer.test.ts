@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { accountView, chosenApproved, claimOffer, secondInForceError, type ClaimSnapshot } from "./offer.ts";
+import {
+  accountView,
+  chosenApproved,
+  claimOffer,
+  pendingClaim,
+  pendingForNumber,
+  secondInForceError,
+  type ClaimSnapshot,
+} from "./offer.ts";
 
 const today = "2026-12-02";
 
@@ -31,6 +39,15 @@ describe("claim offer", () => {
   it("keeps This is Me for a pending or rejected claim", () => {
     assert.equal(claimOffer(true, "23439", today, [claim("23439", "pending", "2027-01-01")]), "this-is-me");
     assert.equal(claimOffer(true, "23439", today, [claim("23439", "rejected", "2027-01-01")]), "this-is-me");
+  });
+
+  it("finds the one pending claim and matches it to a membership number", () => {
+    const pending = claim("23439", "pending", "2027-01-01");
+    const claims = [claim("100", "rejected", "2026-01-01"), pending];
+    assert.equal(pendingClaim(claims), pending);
+    assert.equal(pendingClaim([claim("23439", "approved", today)]), null);
+    assert.equal(pendingForNumber(claims, "23439"), true);
+    assert.equal(pendingForNumber(claims, "100"), false);
   });
 });
 

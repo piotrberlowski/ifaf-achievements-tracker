@@ -1,7 +1,7 @@
 import { Progression, RecordsHeld } from "@/components/ArcherAchievements";
 import { ArcherHero, ArcherPage } from "@/components/ArcherPage";
 import { loadArcher, type ArcherDetail } from "@/lib/archer";
-import { accountView, chosenApproved, type ClaimSnapshot } from "@/lib/claims/offer";
+import { accountView, chosenApproved, pendingClaim, type ClaimSnapshot } from "@/lib/claims/offer";
 import { dublinToday } from "@/lib/claims/term";
 import type { ClassifiedScore } from "@/lib/gains/classify";
 import { claimsForUser, latestRefusal, type Refusal } from "@/lib/membership-claims";
@@ -42,24 +42,30 @@ async function SignedInAccount({
   userId: string;
 }) {
   const today = dublinToday(new Date());
-  const chosen = chosenApproved(await claimsForUser(userId), today);
+  const claims = await claimsForUser(userId);
+  const chosen = chosenApproved(claims, today);
+  const pending = pendingClaim(claims);
   const view = accountView(chosen, today);
-  if (view === "empty" || !chosen) return <EmptyAccount refusal={await latestRefusal(userId)} />;
-  return <AccountBody chosen={chosen} renewal={view === "renewal"} searchParams={searchParams} />;
+  if (view === "empty" || !chosen) {
+    return <EmptyAccount pending={pending} refusal={pending ? null : await latestRefusal(userId)} />;
+  }
+  return <AccountBody chosen={chosen} pending={pending} renewal={view === "renewal"} searchParams={searchParams} />;
 }
 
 async function AccountBody({
   chosen,
+  pending,
   renewal,
   searchParams,
 }: {
   chosen: ClaimSnapshot;
+  pending: ClaimSnapshot | null;
   renewal: boolean;
   searchParams: Promise<SearchParams>;
 }) {
   const archer = await loadArcher(chosen.membershipNumber);
-  if (!archer) return <MissingArcher membershipNumber={chosen.membershipNumber} renewal={renewal} />;
-  if (renewal) return <RenewedArcher archer={archer} />;
+  if (!archer) return <MissingArcher membershipNumber={chosen.membershipNumber} pending={pending} renewal={renewal} />;
+  if (renewal) return <RenewedArcher archer={archer} pending={pending} />;
   return <PrivateArcher archer={archer} searchParams={searchParams} />;
 }
 
@@ -79,11 +85,15 @@ function SignedOut() {
   );
 }
 
-function EmptyAccount({ refusal }: { refusal: Refusal | null }) {
+function EmptyAccount({ pending, refusal }: { pending: ClaimSnapshot | null; refusal: Refusal | null }) {
   return (
     <ArcherPage>
       <ArcherHero
-        detail="Search for your name or membership number. Open your public page and choose This is Me to send a proof of membership."
+        detail={
+          pending
+            ? "Search again only if this membership number is wrong."
+            : "Search for your name or membership number. Open your public page and choose This is Me to send a proof of membership."
+        }
         eyebrow="Your archery"
         title="Your archery"
       >
@@ -91,8 +101,21 @@ function EmptyAccount({ refusal }: { refusal: Refusal | null }) {
           Search archers
         </Link>
       </ArcherHero>
+      {pending ? <PendingNotice claim={pending} /> : null}
       {refusal ? <RefusalNotice refusal={refusal} /> : null}
     </ArcherPage>
+  );
+}
+
+function PendingNotice({ claim }: { claim: ClaimSnapshot }) {
+  return (
+    <section className="rounded-2xl border border-base-300 bg-base-100 p-6">
+      <h2 className="text-2xl font-bold">Membership {claim.membershipNumber} is pending</h2>
+      <p className="mt-3">A reviewer has not decided this claim yet.</p>
+      <Link className="btn btn-primary mt-6" href={`/archers/${claim.membershipNumber}/claim`}>
+        Open claim
+      </Link>
+    </section>
   );
 }
 
@@ -105,7 +128,7 @@ function RefusalNotice({ refusal }: { refusal: Refusal }) {
   );
 }
 
-function RenewedArcher({ archer }: { archer: ArcherDetail }) {
+function RenewedArcher({ archer, pending }: { archer: ArcherDetail; pending: ClaimSnapshot | null }) {
   return (
     <ArcherPage>
       <AccountHero archer={archer}>
@@ -113,6 +136,7 @@ function RenewedArcher({ archer }: { archer: ArcherDetail }) {
           Proof of Renewal
         </Link>
       </AccountHero>
+      {pending ? <PendingNotice claim={pending} /> : null}
       <RecordsHeld records={archer.records} />
       <Progression tracks={archer.tracks} />
     </ArcherPage>
@@ -170,7 +194,15 @@ function AccountHero({ archer, children }: { archer: ArcherDetail; children: Rea
   );
 }
 
-function MissingArcher({ membershipNumber, renewal }: { membershipNumber: string; renewal: boolean }) {
+function MissingArcher({
+  membershipNumber,
+  pending,
+  renewal,
+}: {
+  membershipNumber: string;
+  pending: ClaimSnapshot | null;
+  renewal: boolean;
+}) {
   return (
     <ArcherPage>
       <ArcherHero
@@ -184,6 +216,7 @@ function MissingArcher({ membershipNumber, renewal }: { membershipNumber: string
           </Link>
         ) : null}
       </ArcherHero>
+      {pending ? <PendingNotice claim={pending} /> : null}
     </ArcherPage>
   );
 }

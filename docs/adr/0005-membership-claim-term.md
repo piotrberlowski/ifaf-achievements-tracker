@@ -18,7 +18,7 @@ Proof of Renewal is the label only when the signed-in account’s approved claim
 
 The public records stay on the shared hour-long cache. The claim control is chosen for the current session and is not part of that cache.
 
-A refusal stores the reviewer's reason. My account shows that reason when the latest claim is refused. The claim form shows the latest refusal for that membership number. The review queue opens on pending claims, twenty at a time, and can be filtered by status and by name, email, or membership number.
+A refusal stores the reviewer's reason. My account shows that reason when the latest claim is refused. The claim form shows the latest refusal for that membership number. My account shows a pending claim, including while an earlier approval is past its last day. The public page and the claim form say so when the pending claim is for the membership number on screen. The review queue opens on pending claims, twenty at a time, and can be filtered by status and by name, email, or membership number.
 
 ## Consequences
 
