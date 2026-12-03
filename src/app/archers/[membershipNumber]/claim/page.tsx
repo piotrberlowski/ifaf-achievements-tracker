@@ -1,0 +1,56 @@
+import { ArcherHero, ArcherPage } from "@/components/ArcherPage";
+import { claimFormBlock, hasPending } from "@/lib/claims/offer";
+import { dublinToday, latestLastDay } from "@/lib/claims/term";
+import { claimsForUser } from "@/lib/membership-claims";
+import { getSession } from "@/lib/session";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { ClaimForm } from "./claim-form";
+
+type ClaimRouteProps = {
+  params: Promise<{ membershipNumber: string }>;
+};
+
+export async function generateMetadata({ params }: ClaimRouteProps): Promise<Metadata> {
+  const membershipNumber = cleanNumber(await params);
+  return {
+    title: `Claim ${membershipNumber}`,
+    description: `Submit a proof image and a last day for membership ${membershipNumber}.`,
+  };
+}
+
+export default async function ClaimPage({ params }: ClaimRouteProps) {
+  const membershipNumber = cleanNumber(await params);
+  const session = await getSession();
+  if (!session) redirect(`/login?callbackUrl=${encodeURIComponent(`/archers/${membershipNumber}/claim`)}`);
+  const today = dublinToday(new Date());
+  const claims = await claimsForUser(session.user.id);
+  const blocked = claimFormBlock(claims, today);
+  return (
+    <ArcherPage>
+      <Link className="link inline-flex items-center gap-2 self-start" href={`/archers/${membershipNumber}`}>
+        Back to the public page
+      </Link>
+      <ArcherHero
+        detail={`Membership ${membershipNumber}. The number comes from the public page.`}
+        eyebrow="Membership claim"
+        title={`Claim ${membershipNumber}`}
+      />
+      {blocked ? (
+        <p>{blocked}</p>
+      ) : (
+        <ClaimForm
+          latest={latestLastDay(today)}
+          membershipNumber={membershipNumber}
+          replacing={hasPending(claims)}
+          today={today}
+        />
+      )}
+    </ArcherPage>
+  );
+}
+
+function cleanNumber(params: { membershipNumber: string }): string {
+  return params.membershipNumber.trim();
+}

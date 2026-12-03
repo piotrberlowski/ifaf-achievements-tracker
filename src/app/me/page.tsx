@@ -1,8 +1,10 @@
 import { Progression, RecordsHeld } from "@/components/ArcherAchievements";
 import { ArcherHero, ArcherPage } from "@/components/ArcherPage";
 import { loadArcher, type ArcherDetail } from "@/lib/archer";
+import { accountView, chosenApproved, type ClaimSnapshot } from "@/lib/claims/offer";
+import { dublinToday } from "@/lib/claims/term";
 import type { ClassifiedScore } from "@/lib/gains/classify";
-import { getPrisma } from "@/lib/prisma";
+import { claimsForUser } from "@/lib/membership-claims";
 import {
   categoryHref,
   parseCategoryQuery,
@@ -13,6 +15,7 @@ import {
 import { getSession } from "@/lib/session";
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { redirect } from "next/navigation";
 import { Scorecard } from "./scorecard";
 import { ScorecardFilters } from "./scorecard-filters";
@@ -27,41 +30,83 @@ const scorecardFields = ["discipline", "bow"] as const;
 
 export default async function MePage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const session = await getSession();
-  if (!session) {
-    return (
-      <ArcherPage>
-        <ArcherHero
-          detail="Sign in to see your records, award progress, and classification scorecard."
-          eyebrow="Your archery"
-          title="Your archery"
-        >
-          <Link className="btn btn-primary" href="/login?callbackUrl=/me">
-            Sign in
-          </Link>
-        </ArcherHero>
-      </ArcherPage>
-    );
-  }
+  if (!session) return <SignedOut />;
+  return <SignedInAccount searchParams={searchParams} userId={session.user.id} />;
+}
 
-  const claim = await getPrisma().membershipClaim.findFirst({
-    where: { userId: session.user.id, status: "approved" },
-    orderBy: [{ reviewedAt: "desc" }, { createdAt: "desc" }],
-  });
-  if (!claim) {
-    return (
-      <ArcherPage>
-        <ArcherHero
-          detail="This page stays empty until a membership claim is approved."
-          eyebrow="Your archery"
-          title="Your archery"
-        />
-      </ArcherPage>
-    );
-  }
+async function SignedInAccount({
+  searchParams,
+  userId,
+}: {
+  searchParams: Promise<SearchParams>;
+  userId: string;
+}) {
+  const today = dublinToday(new Date());
+  const chosen = chosenApproved(await claimsForUser(userId), today);
+  const view = accountView(chosen, today);
+  if (view === "empty" || !chosen) return <EmptyAccount />;
+  return <AccountBody chosen={chosen} renewal={view === "renewal"} searchParams={searchParams} />;
+}
 
-  const archer = await loadArcher(claim.membershipNumber);
-  if (!archer) return <MissingArcher membershipNumber={claim.membershipNumber} />;
+async function AccountBody({
+  chosen,
+  renewal,
+  searchParams,
+}: {
+  chosen: ClaimSnapshot;
+  renewal: boolean;
+  searchParams: Promise<SearchParams>;
+}) {
+  const archer = await loadArcher(chosen.membershipNumber);
+  if (!archer) return <MissingArcher membershipNumber={chosen.membershipNumber} renewal={renewal} />;
+  if (renewal) return <RenewedArcher archer={archer} />;
   return <PrivateArcher archer={archer} searchParams={searchParams} />;
+}
+
+function SignedOut() {
+  return (
+    <ArcherPage>
+      <ArcherHero
+        detail="Sign in to see your records, award progress, and classification scorecard."
+        eyebrow="Your archery"
+        title="Your archery"
+      >
+        <Link className="btn btn-primary" href="/login?callbackUrl=/me">
+          Sign in
+        </Link>
+      </ArcherHero>
+    </ArcherPage>
+  );
+}
+
+function EmptyAccount() {
+  return (
+    <ArcherPage>
+      <ArcherHero
+        detail="Find your membership from Archers. This page stays empty until a claim is approved and still in force."
+        eyebrow="Your archery"
+        title="Your archery"
+      >
+        <Link className="btn btn-primary" href="/archers">
+          Archers
+        </Link>
+      </ArcherHero>
+    </ArcherPage>
+  );
+}
+
+function RenewedArcher({ archer }: { archer: ArcherDetail }) {
+  return (
+    <ArcherPage>
+      <AccountHero archer={archer}>
+        <Link className="btn btn-accent" href={`/archers/${archer.membershipNumber}/claim`}>
+          Proof of Renewal
+        </Link>
+      </AccountHero>
+      <RecordsHeld records={archer.records} />
+      <Progression tracks={archer.tracks} />
+    </ArcherPage>
+  );
 }
 
 async function PrivateArcher({
@@ -80,15 +125,11 @@ async function PrivateArcher({
 
   return (
     <ArcherPage>
-      <ArcherHero
-        detail={`Membership ${archer.membershipNumber}`}
-        eyebrow="Your archery"
-        title={archer.name}
-      >
+      <AccountHero archer={archer}>
         <Link className="btn btn-accent" href={`/archers/${archer.membershipNumber}`}>
           Public page
         </Link>
-      </ArcherHero>
+      </AccountHero>
       <RecordsHeld records={archer.records} />
       <ArcherViewTabs
         progress={<Progression tracks={archer.tracks} />}
@@ -111,14 +152,28 @@ async function PrivateArcher({
   );
 }
 
-function MissingArcher({ membershipNumber }: { membershipNumber: string }) {
+function AccountHero({ archer, children }: { archer: ArcherDetail; children: ReactNode }) {
+  return (
+    <ArcherHero detail={`Membership ${archer.membershipNumber}`} eyebrow="Your archery" title={archer.name}>
+      {children}
+    </ArcherHero>
+  );
+}
+
+function MissingArcher({ membershipNumber, renewal }: { membershipNumber: string; renewal: boolean }) {
   return (
     <ArcherPage>
       <ArcherHero
         detail={`Membership ${membershipNumber} is approved for this account, and it is not in the archer book yet.`}
         eyebrow="Your archery"
         title="Your archery"
-      />
+      >
+        {renewal ? (
+          <Link className="btn btn-accent" href={`/archers/${membershipNumber}/claim`}>
+            Proof of Renewal
+          </Link>
+        ) : null}
+      </ArcherHero>
     </ArcherPage>
   );
 }
