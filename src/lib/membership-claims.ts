@@ -1,14 +1,26 @@
-import type { ClaimStatus, Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import { secondInForceError, type ClaimSnapshot } from "@/lib/claims/offer";
+import { QUEUE_PAGE_SIZE, type ReviewQueue } from "@/lib/claims/queue";
 import { getPrisma } from "@/lib/prisma";
 
 export type ReviewClaim = ClaimSnapshot & {
   id: string;
   userId: string;
   proofPath: string | null;
+  rejectionReason: string | null;
   claimantName: string;
   claimantEmail: string;
   updatedAt: Date;
+};
+
+export type Refusal = {
+  membershipNumber: string;
+  reason: string | null;
+};
+
+export type ReviewPage = {
+  claims: ReviewClaim[];
+  total: number;
 };
 
 type SaveResult = { ok: true; previousProofPath: string | null } | { ok: false; message: string };
@@ -23,24 +35,37 @@ export async function claimsForUser(userId: string): Promise<ClaimSnapshot[]> {
   }));
 }
 
-export async function claimsForReview(): Promise<ReviewClaim[]> {
-  const rows = await getPrisma().membershipClaim.findMany({
-    include: { user: { select: { name: true, email: true } } },
+export async function claimsForReview(queue: ReviewQueue): Promise<ReviewPage> {
+  const where = reviewWhere(queue);
+  const [total, rows] = await Promise.all([
+    getPrisma().membershipClaim.count({ where }),
+    getPrisma().membershipClaim.findMany({
+      where,
+      include: { user: { select: { name: true, email: true } } },
+      orderBy: { updatedAt: "desc" },
+      skip: (queue.page - 1) * QUEUE_PAGE_SIZE,
+      take: QUEUE_PAGE_SIZE,
+    }),
+  ]);
+  return { total, claims: rows.map(toReviewClaim) };
+}
+
+export async function latestRefusal(userId: string): Promise<Refusal | null> {
+  const latest = await getPrisma().membershipClaim.findFirst({
+    where: { userId },
     orderBy: { updatedAt: "desc" },
   });
-  return rows
-    .map((row) => ({
-      id: row.id,
-      userId: row.userId,
-      membershipNumber: row.membershipNumber,
-      status: row.status,
-      validUntil: isoDate(row.validUntil),
-      proofPath: row.proofPath,
-      claimantName: row.user.name,
-      claimantEmail: row.user.email,
-      updatedAt: row.updatedAt,
-    }))
-    .sort(byQueue);
+  if (!latest || latest.status !== "rejected") return null;
+  return { membershipNumber: latest.membershipNumber, reason: latest.rejectionReason };
+}
+
+export async function refusalForMembership(userId: string, membershipNumber: string): Promise<Refusal | null> {
+  const row = await getPrisma().membershipClaim.findFirst({
+    where: { userId, membershipNumber, status: "rejected" },
+    orderBy: { updatedAt: "desc" },
+  });
+  if (!row) return null;
+  return { membershipNumber: row.membershipNumber, reason: row.rejectionReason };
 }
 
 export async function claimAccess(id: string): Promise<{ userId: string; proofPath: string | null } | null> {
@@ -133,14 +158,58 @@ export async function approveMembershipClaim(input: {
   });
 }
 
-export async function rejectMembershipClaim(input: { claimId: string; reviewerId: string }): Promise<ReviewResult> {
+export async function rejectMembershipClaim(input: {
+  claimId: string;
+  reviewerId: string;
+  reason: string;
+}): Promise<ReviewResult> {
   const claim = await getPrisma().membershipClaim.findUnique({ where: { id: input.claimId } });
   if (!claim || claim.status !== "pending") return { ok: false, message: "This claim is not pending." };
   await getPrisma().membershipClaim.update({
     where: { id: claim.id },
-    data: { status: "rejected", reviewedById: input.reviewerId, reviewedAt: new Date() },
+    data: {
+      status: "rejected",
+      rejectionReason: input.reason,
+      reviewedById: input.reviewerId,
+      reviewedAt: new Date(),
+    },
   });
   return { ok: true };
+}
+
+function reviewWhere(queue: ReviewQueue): Prisma.MembershipClaimWhereInput {
+  const q = queue.q;
+  return {
+    status: queue.status,
+    ...(q
+      ? {
+          OR: [
+            { membershipNumber: { contains: q, mode: "insensitive" } },
+            { user: { name: { contains: q, mode: "insensitive" } } },
+            { user: { email: { contains: q, mode: "insensitive" } } },
+          ],
+        }
+      : {}),
+  };
+}
+
+type ReviewRow = Prisma.MembershipClaimGetPayload<{
+  include: { user: { select: { name: true; email: true } } };
+}>;
+
+function toReviewClaim(row: ReviewRow): ReviewClaim {
+  return {
+    id: row.id,
+    userId: row.userId,
+    membershipNumber: row.membershipNumber,
+    status: row.status,
+    validUntil: isoDate(row.validUntil),
+    proofPath: row.proofPath,
+    rejectionReason: row.rejectionReason,
+    claimantName: row.user.name,
+    claimantEmail: row.user.email,
+    updatedAt: row.updatedAt,
+  };
 }
 
 async function keptInForce(
@@ -166,18 +235,6 @@ function approvedInForce(
     where: { id: { not: claimId }, status: "approved", validUntil: { gte: day(today) }, ...match },
     select: { userId: true, membershipNumber: true },
   });
-}
-
-function byQueue(left: ReviewClaim, right: ReviewClaim): number {
-  const rank = queueRank(left.status) - queueRank(right.status);
-  if (rank !== 0) return rank;
-  return right.updatedAt.getTime() - left.updatedAt.getTime();
-}
-
-function queueRank(status: ClaimStatus): number {
-  if (status === "pending") return 0;
-  if (status === "approved") return 1;
-  return 2;
 }
 
 function day(value: string): Date {

@@ -1,5 +1,6 @@
 "use server";
 
+import { rejectionReason, rejectionReasonError } from "@/lib/claims/reason";
 import { reviewerLastDayError, dublinToday } from "@/lib/claims/term";
 import {
   approveMembershipClaim,
@@ -23,7 +24,7 @@ export async function reviewClaim(formData: FormData) {
 
 async function runReview(reviewerId: string, intent: string, formData: FormData) {
   const claimId = String(formData.get("claimId") ?? "");
-  if (intent === "reject") return rejectMembershipClaim({ claimId, reviewerId });
+  if (intent === "reject") return refuseClaim(claimId, reviewerId, formData);
   const chosen = String(formData.get("validUntil") ?? "");
   const dateError = reviewerLastDayError(chosen);
   if (dateError) return { ok: false as const, message: dateError };
@@ -39,4 +40,11 @@ async function runReview(reviewerId: string, intent: string, formData: FormData)
     });
   }
   return { ok: false as const, message: "Choose approve, reject, or save last day." };
+}
+
+function refuseClaim(claimId: string, reviewerId: string, formData: FormData) {
+  const written = String(formData.get("reason") ?? "");
+  const error = rejectionReasonError(written);
+  if (error) return { ok: false as const, message: error };
+  return rejectMembershipClaim({ claimId, reviewerId, reason: rejectionReason(written) });
 }

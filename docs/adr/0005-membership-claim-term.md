@@ -18,6 +18,8 @@ Proof of Renewal is the label only when the signed-in account’s approved claim
 
 The public records stay on the shared hour-long cache. The claim control is chosen for the current session and is not part of that cache.
 
+A refusal stores the reviewer's reason. My account shows that reason when the latest claim is refused. The claim form shows the latest refusal for that membership number. The review queue opens on pending claims, twenty at a time, and can be filtered by status and by name, email, or membership number.
+
 ## Consequences
 
 My account shows the classification scorecard only while an approved claim is still in force. After the last day the account page still opens and shows the public records and progression. This narrows the scorecard rule in ADR-0003. Replacing a pending claim deletes the previous proof after the new row is stored. A failed delete leaves an unreferenced object.

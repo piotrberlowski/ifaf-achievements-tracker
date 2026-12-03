@@ -4,7 +4,7 @@ import { loadArcher, type ArcherDetail } from "@/lib/archer";
 import { accountView, chosenApproved, type ClaimSnapshot } from "@/lib/claims/offer";
 import { dublinToday } from "@/lib/claims/term";
 import type { ClassifiedScore } from "@/lib/gains/classify";
-import { claimsForUser } from "@/lib/membership-claims";
+import { claimsForUser, latestRefusal, type Refusal } from "@/lib/membership-claims";
 import {
   categoryHref,
   parseCategoryQuery,
@@ -44,7 +44,7 @@ async function SignedInAccount({
   const today = dublinToday(new Date());
   const chosen = chosenApproved(await claimsForUser(userId), today);
   const view = accountView(chosen, today);
-  if (view === "empty" || !chosen) return <EmptyAccount />;
+  if (view === "empty" || !chosen) return <EmptyAccount refusal={await latestRefusal(userId)} />;
   return <AccountBody chosen={chosen} renewal={view === "renewal"} searchParams={searchParams} />;
 }
 
@@ -79,7 +79,7 @@ function SignedOut() {
   );
 }
 
-function EmptyAccount() {
+function EmptyAccount({ refusal }: { refusal: Refusal | null }) {
   return (
     <ArcherPage>
       <ArcherHero
@@ -91,7 +91,17 @@ function EmptyAccount() {
           Search archers
         </Link>
       </ArcherHero>
+      {refusal ? <RefusalNotice refusal={refusal} /> : null}
     </ArcherPage>
+  );
+}
+
+function RefusalNotice({ refusal }: { refusal: Refusal }) {
+  return (
+    <section className="rounded-2xl border border-base-300 bg-base-100 p-6">
+      <h2 className="text-2xl font-bold">Membership {refusal.membershipNumber} was refused</h2>
+      <p className="mt-3">{refusal.reason ?? "No reason was recorded."}</p>
+    </section>
   );
 }
 
