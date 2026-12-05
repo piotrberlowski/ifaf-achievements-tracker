@@ -299,6 +299,37 @@ describe("missing records and unshot classes", () => {
     assert.deepEqual(tracks, []);
   });
 
+  it("keeps an SBG score and a UAR score as SBG and Animal in one class", () => {
+    const scores = [
+      shot({ id: "uar", score: 160 }),
+      shot({
+        id: "sbg",
+        score: 160,
+        roundCode: "SBG",
+        roundName: "Standard Big Game",
+        awardTrackCode: "SBG",
+        awardTrackName: "SBG",
+      }),
+    ];
+    const tracks = buildTracks(
+      classifyScores(scores, [history(), history({ id: "sbg-record", roundCode: "SBG" })]),
+    );
+    assert.deepEqual(
+      tracks.map((track) => `${track.awardTrackName}:${track.awardTrackCode}`),
+      ["Animal:ANIMAL", "SBG:SBG"],
+    );
+    const animal = tracks.find((track) => track.awardTrackCode === "ANIMAL");
+    const sbg = tracks.find((track) => track.awardTrackCode === "SBG");
+    assert.deepEqual(
+      animal?.targets.map((target) => target.roundCode),
+      ["UAR", "3D_STD", "3D_HUNT"],
+    );
+    assert.deepEqual(
+      sbg?.targets.map((target) => target.roundCode),
+      ["SBG"],
+    );
+  });
+
   it("splits one class across award tracks and keeps a class change separate", () => {
     const scores = [
       shot({ id: "animal", score: 160 }),

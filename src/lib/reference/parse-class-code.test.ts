@@ -76,18 +76,28 @@ describe("reference catalog", () => {
     assert.equal(genders.length, 2);
     assert.equal(classCodes.length, 156);
     assert.equal(rounds.length, 12);
-    assert.equal(awardTracks.length, 3);
+    assert.equal(awardTracks.length, 4);
     assert.equal(new Set(classCodes.map((row) => row.code)).size, 156);
   });
 
-  it("points every round at Indoor, Animal, or Field", () => {
+  it("lists Indoor, Animal, SBG, and Field, and points both SBG rounds at SBG", () => {
     assert.deepEqual(
-      awardTracks.map((track) => track.name),
-      ["Indoor", "Animal", "Field"],
+      awardTracks.map((track) => [track.code, track.name]),
+      [
+        ["INDOOR", "Indoor"],
+        ["ANIMAL", "Animal"],
+        ["SBG", "SBG"],
+        ["FIELD", "Field"],
+      ],
     );
     for (const round of rounds) {
       assert.equal(trackCodes.has(round.awardTrackCode), true, round.code);
     }
+    assert.equal(rounds.find((round) => round.code === "SBG")?.awardTrackCode, "SBG");
+    assert.equal(rounds.find((round) => round.code === "SBG_ARCHIVED")?.awardTrackCode, "SBG");
+    assert.equal(rounds.find((round) => round.code === "UAR")?.awardTrackCode, "ANIMAL");
+    assert.equal(rounds.find((round) => round.code === "3D_STD")?.awardTrackCode, "ANIMAL");
+    assert.equal(rounds.find((round) => round.code === "3D_HUNT")?.awardTrackCode, "ANIMAL");
   });
 
   it("marks only SBG_ARCHIVED as display-only", () => {

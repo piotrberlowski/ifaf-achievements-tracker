@@ -43,14 +43,14 @@ Expert and International have records and cutoffs, and no GAINS score cells in t
 
 ## Domain
 
-The award key is **person + age division + gender + bow style + award track**. A written class code combines those three parts (`AFFS-R`, `AMFU`). There are three award tracks: Indoor, Animal, and Field. A score is banded against the record for its own round, then the band is spent inside that track. A Field Gold and a Hunter Gold are one Gold pin on the Field track.
+The award key is **person + age division + gender + bow style + award track**. A written class code combines those three parts (`AFFS-R`, `AMFU`). There are four award tracks: Indoor, Animal, SBG, and Field. A score is banded against the record for its own round, then the band is spent inside that track. A Field Gold and a Hunter Gold are one Gold pin on the Field track.
 
 | Entity | Holds | Written by |
 | --- | --- | --- |
 | Person, PersonName | Membership number is unique per person. The official name is one full-name string, the latest approved name. Each earlier name is kept the same way, with who approved the change and when | Import and a secretary name change |
 | BowStyle | 12 styles | Seed |
 | AgeDivision | Cub, Junior, Young Adult, Adult, Veteran, Senior. The written prefix is this code plus `M` or `F`, and the longest age code wins (`YA` before `A`) | Seed |
-| Round, AwardTrack | 11 live rounds plus archived SBG, each round on one of Indoor, Animal, or Field | Seed |
+| Round, AwardTrack | 11 live rounds plus archived SBG, each round on one of Indoor, Animal, SBG, or Field | Seed |
 | Competition | One round of archers at one range. Name, date, and round. A second day or a second round type is another competition. An undated meet keeps the name, such as `EBHC 2026`, and has no date. `countsForGains` is false for a record-only event | Import and API |
 | ScoreSubmission | One competition’s entries, still pending. The external id belongs here, so a replay returns this submission | Secretary and API |
 | Score | The approved integer for one person at one competition, referencing that score’s bow style, age division, and gender. The round and the date come from the competition. The band is calculated from the record in force that day | Approval of the submission, or a later amendment |
@@ -87,8 +87,8 @@ The first nine bow styles line up in both workbooks. Longbow, Historical Bow, an
 | --- | --- | --- |
 | FLINT | Flint | Indoor |
 | INDOOR | IFAA Indoor | Indoor |
-| SBG | Standard Big Game | Animal |
-| SBG_ARCHIVED | SBG old format, display only | Animal |
+| SBG | Standard Big Game | SBG |
+| SBG_ARCHIVED | SBG old format, display only | SBG |
 | UAR | Unmarked animal | Animal |
 | 3D_STD | 3-D Standard, 2 arrows | Animal |
 | 3D_HUNT | 3-D Hunting, 1 arrow | Animal |
@@ -108,7 +108,7 @@ These sentences are in the GAINS Info sheet.
 - Each pin is handed out once per shooting class and track. A Gold already handed out is not handed out again in that category. The same applies to Bronze, Silver, Hotshot, and Star.
 - STAR is two scores at 90% or better, and only after HOTSHOT. Until that pin can be handed out, those scores qualify as Gold. They count toward the one Gold pin and toward the eight scores for Hotshot.
 - Scores carry across the calendar year inside a class and track. A class change starts a new career.
-- A score is classified once, against the record for that round type on the date it was shot. A later record does not change that band. The band is spent on the round’s track: Indoor, Animal, or Field.
+- A score is classified once, against the record for that round type on the date it was shot. A later record does not change that band. The band is spent on the round’s track: Indoor, Animal, SBG, or Field.
 - A new record takes effect on the day it was shot. Its cutoffs are 90, 80, 70, and 50 percent of that score, and they apply only to scores shot on or after that day.
 - A tie does not beat a record. An equal score is kept and can still classify for GAINS, and the holder and the cutoffs stay as they are.
 

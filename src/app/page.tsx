@@ -61,7 +61,7 @@ export default function Home() {
               <div className="stat-figure text-secondary-content">
                 <Icon aria-hidden="true" className="size-8" />
               </div>
-              <dt className="stat-title text-secondary-content/70">{label}</dt>
+              <dt className="stat-title ifaf-stat-label text-secondary-content/70">{label}</dt>
               <dd className="stat-value text-secondary-content">
                 {value.toLocaleString("en-IE")}
               </dd>
@@ -128,7 +128,7 @@ export default function Home() {
                   way.
                 </p>
                 <p>
-                  Awards are earned in three disciplines: Animal, Field, and
+                  Awards are earned in four disciplines: Animal, SBG, Field, and
                   Indoor. The round you shoot determines which discipline your
                   score counts towards.
                 </p>
@@ -147,10 +147,10 @@ export default function Home() {
                 </p>
                 <p>
                   Rounds within a discipline all contribute to the same awards.
-                  For example, UAR and 3-D Standard—the two most commonly shot
-                  GAINS rounds—both count towards Animal. A Bronze score in each
-                  would earn your Animal Bronze pin. Field and Hunter contribute
-                  to Field in the same way.
+                  UAR and 3-D Standard both count towards Animal. A Bronze score
+                  in each would earn your Animal Bronze pin. An SBG score counts
+                  towards SBG. Field and Hunter contribute to Field in the same
+                  way.
                 </p>
                 <p>
                   Eight scores at Gold level or above in one discipline earn

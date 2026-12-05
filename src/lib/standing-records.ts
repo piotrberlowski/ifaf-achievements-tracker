@@ -1,6 +1,7 @@
 import type { RecordStanding } from "@prisma/client";
 import { getPrisma } from "./prisma.ts";
 import {
+  awardTracks,
   rounds,
   type AgeDivisionCode,
   type AwardTrackCode,
@@ -12,7 +13,7 @@ import { allAges, allBows, type StandingRecord } from "@/lib/records/view-filter
 const roundOrder = new Map<string, number>(rounds.map((round, index) => [round.code, index]));
 const bowCodes = new Set<string>(allBows);
 const ageCodes = new Set<string>(allAges);
-const disciplines = new Set<string>(["INDOOR", "ANIMAL", "FIELD"]);
+const disciplines = new Set<string>(awardTracks.map((track) => track.code));
 
 export async function listStandingRecords(): Promise<StandingRecord[]> {
   const rows = await getPrisma().recordStanding.findMany({ where: { displayOnly: false } });
