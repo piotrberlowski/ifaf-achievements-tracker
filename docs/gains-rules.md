@@ -7,7 +7,8 @@ A score belongs to one round type. The band it earns is spent on that round’s 
 | Track | Round types |
 | --- | --- |
 | Indoor | Flint, IFAA Indoor |
-| Animal | Standard Big Game, UAR, 3-D Standard, 3-D Hunting |
+| Animal | UAR, 3-D Standard, 3-D Hunting |
+| SBG | Standard Big Game |
 | Field | Field, Hunter, Marked Animal, Expert Field, International |
 
 The award key is one person, one age division, one gender, one bow style, and one track. A Field Gold and a Hunter Gold are one Gold pin on the Field track.

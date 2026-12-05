@@ -4,6 +4,7 @@ import {
   allAges,
   allBows,
   groupStandingsByRound,
+  initialRecordView,
   narrowSelection,
   recordIsVisible,
   withStandingDefaults,
@@ -13,7 +14,7 @@ import {
 const record: StandingRecord = {
   roundCode: "SBG",
   roundName: "Standard Big Game",
-  awardTrackCode: "ANIMAL",
+  awardTrackCode: "SBG",
   bowCode: "BH-R",
   ageCode: "A",
   gender: "male",
@@ -44,17 +45,18 @@ describe("narrowSelection", () => {
 
 describe("recordIsVisible", () => {
   const view = {
-    discipline: "ANIMAL" as const,
+    discipline: "SBG" as const,
     bow: "BH-R" as const,
     ages: ["A" as const],
     genders: ["male" as const],
   };
 
-  it("keeps a record in the selected class", () => {
+  it("keeps a Standard Big Game record on SBG", () => {
     assert.equal(recordIsVisible(record, view), true);
   });
 
-  it("hides a record outside the selected discipline or bow", () => {
+  it("hides a Standard Big Game record from Animal and from another bow", () => {
+    assert.equal(recordIsVisible(record, { ...view, discipline: "ANIMAL" }), false);
     assert.equal(recordIsVisible(record, { ...view, discipline: "FIELD" }), false);
     assert.equal(recordIsVisible(record, { ...view, bow: "LB" }), false);
   });
@@ -75,6 +77,34 @@ describe("withStandingDefaults", () => {
     assert.equal(parsed.discipline, "ANIMAL");
     assert.equal(parsed.bow, allBows[0]);
     assert.deepEqual(parsed.bows, [allBows[0]]);
+  });
+
+  it("opens Animal when the discipline is unknown and keeps SBG when it is named", () => {
+    const unknown = withStandingDefaults({
+      discipline: null,
+      round: null,
+      bow: null,
+      bows: [],
+      age: null,
+      ages: [],
+      gender: null,
+      errors: [{ field: "discipline", message: 'Unknown discipline "NOPE".' }],
+    });
+    assert.equal(unknown.discipline, "ANIMAL");
+    assert.deepEqual(unknown.errors, []);
+    const sbg = withStandingDefaults({
+      discipline: "SBG",
+      round: null,
+      bow: "BH-R",
+      bows: ["BH-R"],
+      age: null,
+      ages: [],
+      gender: null,
+      errors: [],
+    });
+    assert.equal(sbg.discipline, "SBG");
+    assert.equal(initialRecordView(sbg).discipline, "SBG");
+    assert.equal(initialRecordView({ discipline: "NOPE", bow: null, ages: [], gender: null }).discipline, "ANIMAL");
   });
 });
 

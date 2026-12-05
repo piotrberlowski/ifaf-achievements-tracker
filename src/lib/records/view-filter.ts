@@ -1,11 +1,9 @@
-import {
-  ageDivisions,
-  bowStyles,
-  genders,
-  type AgeDivisionCode,
-  type AwardTrackCode,
-  type BowStyleCode,
-  type GenderValue,
+import { ageDivisions, awardTracks, bowStyles, genders } from "../reference/catalog.ts";
+import type {
+  AgeDivisionCode,
+  AwardTrackCode,
+  BowStyleCode,
+  GenderValue,
 } from "../reference/catalog.ts";
 import type { CategoryFilterField, CategoryQuery, CategoryQueryOptions } from "../search/category-query.ts";
 
@@ -44,6 +42,7 @@ export const standingFilterQuery = { multiple: ["age", "gender"] } as const sati
 
 const bowCodes = new Set<string>(allBows);
 const ageCodes = new Set<string>(allAges);
+const disciplineCodes = new Set<string>(awardTracks.map((track) => track.code));
 
 export function initialRecordView(input: {
   discipline: string | null;
@@ -74,10 +73,12 @@ export function recordIsVisible(record: StandingRecord, view: RecordView): boole
 }
 
 export function withStandingDefaults(parsed: CategoryQuery): CategoryQuery {
-  if (parsed.errors.length > 0) return parsed;
+  const errors = parsed.errors.filter((error) => !unknownDiscipline(error));
+  if (errors.length > 0) return { ...parsed, errors };
   const bow = parsed.bow ?? allBows[0];
   return {
     ...parsed,
+    errors,
     discipline: parsed.discipline ?? "ANIMAL",
     bow,
     bows: parsed.bow ? parsed.bows : [bow],
@@ -110,8 +111,12 @@ function asBow(value: string | null): BowStyleCode {
 }
 
 function asDiscipline(value: string | null): AwardTrackCode {
-  if (value === "INDOOR" || value === "ANIMAL" || value === "FIELD") return value;
+  if (value && disciplineCodes.has(value)) return value as AwardTrackCode;
   return "ANIMAL";
+}
+
+function unknownDiscipline(error: CategoryQuery["errors"][number]): boolean {
+  return error.field === "discipline" && error.message.startsWith("Unknown ");
 }
 
 function chosen<T extends string>(values: readonly string[], all: readonly T[], allowed: ReadonlySet<string>): T[] {

@@ -5,7 +5,7 @@ export const gainsSheetSpecs = [
   { name: "Gains Indoor", slug: "indoor", awardTrackCode: "INDOOR" },
   { name: "Gains Field Rounds", slug: "field", awardTrackCode: "FIELD" },
   { name: "Gains BowHunter Rounds", slug: "bowhunter", awardTrackCode: "ANIMAL" },
-  { name: "Gains SBG Round", slug: "sbg", awardTrackCode: "ANIMAL" },
+  { name: "Gains SBG Round", slug: "sbg", awardTrackCode: "SBG" },
 ] as const;
 
 const ROUND_LABELS: Record<string, string> = {

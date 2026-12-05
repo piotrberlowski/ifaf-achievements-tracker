@@ -16,7 +16,7 @@ import { categoryHref, type CategoryQuery } from "@/lib/search/category-query";
 import { ChevronRightIcon } from "@heroicons/react/24/outline";
 import { useState, type ReactNode } from "react";
 
-const disciplineOrder = ["ANIMAL", "FIELD", "INDOOR"];
+const disciplineOrder = ["ANIMAL", "SBG", "FIELD", "INDOOR"];
 
 const tracks = [...awardTracks].sort(
   (left, right) => disciplineOrder.indexOf(left.code) - disciplineOrder.indexOf(right.code),

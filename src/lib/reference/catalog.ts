@@ -1,6 +1,7 @@
 export const awardTracks = [
   { code: "INDOOR", name: "Indoor" },
   { code: "ANIMAL", name: "Animal" },
+  { code: "SBG", name: "SBG" },
   { code: "FIELD", name: "Field" },
 ] as const;
 
@@ -53,11 +54,11 @@ export const classCodes = ageDivisions.flatMap((division) =>
 export const rounds = [
   { code: "FLINT", name: "Flint", awardTrackCode: "INDOOR", displayOnly: false },
   { code: "INDOOR", name: "IFAA Indoor", awardTrackCode: "INDOOR", displayOnly: false },
-  { code: "SBG", name: "Standard Big Game", awardTrackCode: "ANIMAL", displayOnly: false },
+  { code: "SBG", name: "Standard Big Game", awardTrackCode: "SBG", displayOnly: false },
   {
     code: "SBG_ARCHIVED",
     name: "SBG old format, display only",
-    awardTrackCode: "ANIMAL",
+    awardTrackCode: "SBG",
     displayOnly: true,
   },
   { code: "UAR", name: "Unmarked animal", awardTrackCode: "ANIMAL", displayOnly: false },

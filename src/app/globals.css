@@ -100,3 +100,14 @@
 html {
   scrollbar-gutter: stable;
 }
+
+/* 12px labels on the dark gold cards. #4f3e19 on #d4ab55 is 4.79:1. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .ifaf-stat-label {
+    color: #4f3e19;
+  }
+}
+
+[data-theme="ifaf-dark"] .ifaf-stat-label {
+  color: #4f3e19;
+}

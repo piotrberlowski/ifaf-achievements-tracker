@@ -86,7 +86,7 @@ describe("parseGainsWorkbook", () => {
           return `${membership}:${track}:${award.level}`;
         })
         .sort(),
-      ["17010:INDOOR:gold", "17011:ANIMAL:gold"],
+      ["17010:INDOOR:gold", "17011:SBG:gold"],
     );
   });
 });

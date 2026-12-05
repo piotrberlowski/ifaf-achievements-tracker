@@ -55,15 +55,20 @@ describe("progressTargets", () => {
     assert.equal(missing?.star, null);
   });
 
-  it("skips a display-only round", () => {
-    const targets = progressTargets("ANIMAL", []);
-    assert.equal(
-      targets.some((target) => target.roundCode === "SBG_ARCHIVED"),
-      false,
+  it("keeps Standard Big Game on SBG and leaves the archived round off both lists", () => {
+    const animal = progressTargets("ANIMAL", []);
+    const sbg = progressTargets("SBG", []);
+    assert.deepEqual(
+      animal.map((target) => target.roundCode),
+      ["UAR", "3D_STD", "3D_HUNT"],
     );
     assert.deepEqual(
-      targets.map((target) => target.roundCode),
-      ["SBG", "UAR", "3D_STD", "3D_HUNT"],
+      sbg.map((target) => target.roundCode),
+      ["SBG"],
+    );
+    assert.equal(
+      [...animal, ...sbg].some((target) => target.roundCode === "SBG_ARCHIVED"),
+      false,
     );
   });
 });
@@ -94,7 +99,10 @@ describe("targetsForClass", () => {
     const targets = targetsForClass(animal, [standing()]);
     const unmarked = targets.find((target) => target.roundCode === "UAR");
     assert.equal(unmarked?.gold, 448);
-    assert.equal(targets.find((target) => target.roundCode === "SBG")?.gold, null);
+    assert.equal(
+      targets.some((target) => target.roundCode === "SBG"),
+      false,
+    );
   });
 
   it("ignores a standing record from another class or award track", () => {
