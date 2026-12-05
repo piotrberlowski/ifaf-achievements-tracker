@@ -1,7 +1,5 @@
 "use client";
 
-import { BowChoice, ChoiceFilter } from "./ChoiceFilter";
-import { ageDivisions, awardTracks, genders } from "@/lib/reference/catalog";
 import {
   allAges,
   allGenders,
@@ -12,11 +10,13 @@ import {
   type RecordView,
   type StandingRecord,
 } from "@/lib/records/view-filter";
+import { ageDivisions, awardTracks, genders } from "@/lib/reference/catalog";
 import { categoryHref, type CategoryQuery } from "@/lib/search/category-query";
 import { ChevronRightIcon } from "@heroicons/react/24/outline";
 import { useState, type ReactNode } from "react";
+import { BowChoice, ChoiceFilter } from "./ChoiceFilter";
 
-const disciplineOrder = ["ANIMAL", "SBG", "FIELD", "INDOOR"];
+const disciplineOrder = ["ANIMAL", "FIELD", "INDOOR", "SBG"];
 
 const tracks = [...awardTracks].sort(
   (left, right) => disciplineOrder.indexOf(left.code) - disciplineOrder.indexOf(right.code),
