@@ -111,7 +111,7 @@ function ClassCard({ tracks }: { tracks: ProgressionTrack[] }) {
         {sample.ageDivisionName} {genderName(sample.gender)} {sample.bowStyleName}
       </h3>
       <p className="mt-1 font-mono text-sm text-base-content/70">{sample.classCode}</p>
-      <div className="tabs mt-6 gap-2 [&>.tab]:!rounded-full [&>.tab]:!border [&>.tab]:!border-base-300 [&>.tab]:!px-4 [&>input:checked]:!border-secondary [&>input:checked]:!bg-secondary [&>input:checked]:!font-semibold [&>input:checked]:!text-secondary-content">
+      <div className="tabs mt-6 gap-2 [&>.tab]:!rounded-full [&>.tab]:!border [&>.tab]:!border-base-300 [&>.tab]:!px-4 [&>.tab]:!text-base-content [&>input:checked]:!border-secondary [&>input:checked]:!bg-secondary [&>input:checked]:!font-semibold [&>input:checked]:!text-secondary-content">
         {awardTracks.map((spec) => (
           <TrackTab
             checked={spec.code === open}
