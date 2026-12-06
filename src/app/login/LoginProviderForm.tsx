@@ -1,7 +1,9 @@
 "use client";
 
+import { PendingProgress } from "@/components/PendingProgress";
 import { authClient } from "@/lib/auth-client";
 import { useSearchParams } from "next/navigation";
+import { useFormStatus } from "react-dom";
 
 const PROVIDER_IMG_PATH = "https://authjs.dev/img/providers";
 
@@ -24,8 +26,25 @@ function ProviderButton({
         });
       }}
     >
+      <SignInSubmit providerId={providerId} providerName={providerName} />
+    </form>
+  );
+}
+
+function SignInSubmit({
+  providerId,
+  providerName,
+}: {
+  providerId: string;
+  providerName: string;
+}) {
+  const { pending } = useFormStatus();
+
+  return (
+    <>
       <button
         className="btn w-full gap-3 border-base-100 bg-base-100 text-base-content hover:border-accent hover:bg-accent hover:text-accent-content"
+        disabled={pending}
         type="submit"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -38,7 +57,8 @@ function ProviderButton({
         />
         <span>Sign in with {providerName}</span>
       </button>
-    </form>
+      {pending ? <PendingProgress label={`Signing in with ${providerName}`} /> : null}
+    </>
   );
 }
 
