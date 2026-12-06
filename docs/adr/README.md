@@ -12,3 +12,4 @@ Decisions about this application live here. Numbers start at 0001. Status is `Ac
 | [0006](0006-membership-claim-term.md) | Membership claim term |
 | [0007](0007-minikube-deployment.md) | Minikube deployment |
 | [0008](0008-sbg-award-track.md) | SBG award track |
+| [0009](0009-recent-class-first.md) | Recent class first |
