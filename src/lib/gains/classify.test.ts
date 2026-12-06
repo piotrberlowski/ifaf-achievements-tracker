@@ -367,6 +367,97 @@ describe("missing records and unshot classes", () => {
     );
   });
 
+  it("puts the class with the latest counting shot first and keeps catalogue order inside it", () => {
+    const scores = [
+      shot({ id: "ambh-animal", score: 160, shotOn: "2024-01-01" }),
+      shot({
+        id: "ambh-field",
+        score: 160,
+        shotOn: "2024-06-01",
+        roundCode: "FIELD",
+        roundName: "Field",
+        awardTrackCode: "FIELD",
+        awardTrackName: "Field",
+      }),
+      shot({
+        id: "vmtr-animal",
+        score: 160,
+        shotOn: "2024-03-01",
+        ageDivisionCode: "V",
+        ageDivisionName: "Veteran",
+        bowStyleCode: "TR",
+        bowStyleName: "Traditional Recurve",
+        classCode: "VMTR",
+      }),
+      shot({
+        id: "vmtr-display",
+        score: 160,
+        shotOn: "2024-12-01",
+        displayOnly: true,
+        ageDivisionCode: "V",
+        ageDivisionName: "Veteran",
+        bowStyleCode: "TR",
+        bowStyleName: "Traditional Recurve",
+        classCode: "VMTR",
+      }),
+    ];
+    const tracks = buildTracks(classifyScores(scores, []));
+    assert.deepEqual(
+      tracks.map((track) => `${track.classCode}:${track.awardTrackCode}`),
+      ["AMBH-R:ANIMAL", "AMBH-R:FIELD", "VMTR:ANIMAL"],
+    );
+  });
+
+  it("sorts an undated class after a dated class and breaks equal dates by class code", () => {
+    const veteran = {
+      ageDivisionCode: "V",
+      ageDivisionName: "Veteran",
+      bowStyleCode: "TR",
+      bowStyleName: "Traditional Recurve",
+      classCode: "VMTR",
+    };
+    const scores = [
+      shot({ id: "veteran", score: 160, shotOn: "2024-06-01", ...veteran }),
+      shot({
+        id: "cub",
+        score: 160,
+        shotOn: null,
+        ageDivisionCode: "C",
+        ageDivisionName: "Cub",
+        bowStyleCode: "BB-R",
+        bowStyleName: "Barebow Recurve",
+        classCode: "CMBB-R",
+      }),
+      shot({ id: "adult", score: 160, shotOn: "2024-06-01" }),
+      shot({
+        id: "senior",
+        score: 160,
+        shotOn: null,
+        ageDivisionCode: "S",
+        ageDivisionName: "Senior",
+        bowStyleCode: "TR",
+        bowStyleName: "Traditional Recurve",
+        classCode: "SMTR",
+      }),
+      shot({
+        id: "cub-ignored",
+        score: 160,
+        shotOn: "2024-12-01",
+        countsForGains: false,
+        ageDivisionCode: "C",
+        ageDivisionName: "Cub",
+        bowStyleCode: "BB-R",
+        bowStyleName: "Barebow Recurve",
+        classCode: "CMBB-R",
+      }),
+    ];
+    const tracks = buildTracks(classifyScores(scores, []));
+    assert.deepEqual(
+      tracks.map((track) => track.classCode),
+      ["AMBH-R", "VMTR", "CMBB-R", "SMTR"],
+    );
+  });
+
   it("uses the record for that round, bow style, age division, and gender", () => {
     const classified = classifyScore(shot({ id: "own-class", score: 90 }), [
       history({ id: "other-bow", bowStyleCode: "TR", score: 100 }),

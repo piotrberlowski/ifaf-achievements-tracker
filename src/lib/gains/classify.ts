@@ -228,13 +228,15 @@ export function classifyScores(
 export function buildTracks(scores: readonly ClassifiedScore[]): ProgressionTrack[] {
   const groups = new Map<string, ClassifiedScore[]>();
   for (const score of scores) {
-    if (score.displayOnly || !score.countsForGains || !score.awardTrackCode) continue;
+    if (!countsOnTrack(score)) continue;
     const key = `${score.classCode}\0${score.awardTrackCode}`;
     const group = groups.get(key);
     if (group) group.push(score);
     else groups.set(key, [score]);
   }
 
+  const classShotOn = latestShotByClass(groups);
+  const trackOrder = new Map<string, number>(awardTracks.map((track, index) => [track.code, index]));
   const tracks = [...groups.values()].map((group) => {
     const sample = group[0];
     return {
@@ -251,15 +253,7 @@ export function buildTracks(scores: readonly ClassifiedScore[]): ProgressionTrac
     };
   });
 
-  const trackOrder = new Map(awardTracks.map((track, index) => [track.code, index]));
-  tracks.sort((left, right) => {
-    const byClass = left.classCode.localeCompare(right.classCode);
-    if (byClass !== 0) return byClass;
-    return (
-      (trackOrder.get(left.awardTrackCode as (typeof awardTracks)[number]["code"]) ?? 99) -
-      (trackOrder.get(right.awardTrackCode as (typeof awardTracks)[number]["code"]) ?? 99)
-    );
-  });
+  tracks.sort((left, right) => compareClassTracks(left, right, classShotOn, trackOrder));
   return tracks;
 }
 
@@ -358,12 +352,78 @@ function place(slots: ProgressSlot[], score: ClassifiedScore): void {
   };
 }
 
-function compareShot(left: ClassifiedScore, right: ClassifiedScore): number {
-  if (left.shotOn && right.shotOn && left.shotOn !== right.shotOn) {
-    return left.shotOn < right.shotOn ? -1 : 1;
+function countsOnTrack(score: ClassifiedScore): boolean {
+  return !score.displayOnly && score.countsForGains && score.awardTrackCode !== "";
+}
+
+function latestShotByClass(groups: ReadonlyMap<string, ClassifiedScore[]>): Map<string, string | null> {
+  const latest = new Map<string, string | null>();
+  for (const scores of groups.values()) {
+    const classCode = scores[0].classCode;
+    latest.set(classCode, newerShotOn(latest.get(classCode) ?? null, latestShotOn(scores)));
   }
-  if (left.shotOn && !right.shotOn) return -1;
-  if (!left.shotOn && right.shotOn) return 1;
+  return latest;
+}
+
+function latestShotOn(scores: readonly ClassifiedScore[]): string | null {
+  const dated = scores.filter((score) => score.shotOn !== null);
+  const newest = dated.sort(compareShot).at(-1);
+  return newest ? newest.shotOn : null;
+}
+
+function newerShotOn(left: string | null, right: string | null): string | null {
+  if (!left) return right;
+  if (!right) return left;
+  return compareClassDate(left, right) <= 0 ? left : right;
+}
+
+function compareClassTracks(
+  left: ProgressionTrack,
+  right: ProgressionTrack,
+  classShotOn: ReadonlyMap<string, string | null>,
+  trackOrder: ReadonlyMap<string, number>,
+): number {
+  const byDate = compareClassDate(shotOnFor(classShotOn, left.classCode), shotOnFor(classShotOn, right.classCode));
+  if (byDate !== 0) return byDate;
+  const byClass = left.classCode.localeCompare(right.classCode);
+  if (byClass !== 0) return byClass;
+  return catalogueRank(trackOrder, left.awardTrackCode) - catalogueRank(trackOrder, right.awardTrackCode);
+}
+
+function shotOnFor(classShotOn: ReadonlyMap<string, string | null>, classCode: string): string | null {
+  return classShotOn.get(classCode) ?? null;
+}
+
+function catalogueRank(trackOrder: ReadonlyMap<string, number>, code: string): number {
+  return trackOrder.get(code) ?? 99;
+}
+
+function compareClassDate(left: string | null, right: string | null): number {
+  if (!left || !right) return missingDateOrder(left, right);
+  return compareShotDate(right, left);
+}
+
+function missingDateOrder(left: string | null, right: string | null): number {
+  if (left === right) return 0;
+  if (!left) return 1;
+  return -1;
+}
+
+function compareShot(left: OrderedShot, right: OrderedShot): number {
+  const byDate = compareShotDate(left.shotOn, right.shotOn);
+  if (byDate !== 0) return byDate;
   if (left.id === right.id) return 0;
   return left.id < right.id ? -1 : 1;
 }
+
+function compareShotDate(left: string | null, right: string | null): number {
+  if (left === right) return 0;
+  if (!left) return 1;
+  if (!right) return -1;
+  return left < right ? -1 : 1;
+}
+
+type OrderedShot = {
+  id: string;
+  shotOn: string | null;
+};
