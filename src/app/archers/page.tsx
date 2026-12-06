@@ -2,7 +2,9 @@ import { ArcherHero, ArcherPage } from "@/components/ArcherPage";
 import { searchArchers } from "@/lib/archer";
 import { ArrowLeftIcon } from "@heroicons/react/24/outline";
 import type { Metadata } from "next";
+import Form from "next/form";
 import Link from "next/link";
+import { SearchSubmit } from "./SearchSubmit";
 
 export const metadata: Metadata = {
   title: "Find an archer",
@@ -37,7 +39,7 @@ export default async function ArcherSearchPage({
 
 function SearchForm({ term }: { term: string }) {
   return (
-    <form action="/archers" className="rounded-2xl border border-base-300 bg-base-100 p-6 shadow-sm sm:p-8" method="get">
+    <Form action="/archers" className="rounded-2xl border border-base-300 bg-base-100 p-6 shadow-sm sm:p-8">
       <label className="flex flex-col gap-2 text-sm font-semibold" htmlFor="archer-results-query">
         Name or membership number
         <input
@@ -48,10 +50,8 @@ function SearchForm({ term }: { term: string }) {
           type="search"
         />
       </label>
-      <button className="btn btn-primary mt-6" type="submit">
-        Search
-      </button>
-    </form>
+      <SearchSubmit />
+    </Form>
   );
 }
 
