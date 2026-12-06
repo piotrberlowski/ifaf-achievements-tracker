@@ -57,7 +57,7 @@ function SignInSubmit({
         />
         <span>Sign in with {providerName}</span>
       </button>
-      {pending ? <PendingProgress label={`Signing in with ${providerName}`} /> : null}
+      {pending ? <PendingProgress label={`Signing in with ${providerName}`} onSecondary /> : null}
     </>
   );
 }

@@ -22,7 +22,7 @@ export default async function LoginPage() {
       <section className="card w-full max-w-md border border-secondary-content/15 bg-secondary text-secondary-content shadow-xl">
         <div className="card-body gap-7 p-7 sm:p-9">
           <div className="text-center">
-            <p className="whitespace-nowrap text-sm font-semibold tracking-[0.16em] text-secondary-content/70 uppercase">
+            <p className="whitespace-nowrap text-sm font-semibold tracking-[0.16em] text-secondary-content uppercase">
               IFAF Achievements
             </p>
             <h1 className="mt-2 text-3xl font-bold">Sign in</h1>
