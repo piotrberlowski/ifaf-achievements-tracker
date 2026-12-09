@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { fromExcelSerial, parseShotWhen, utcDate } from "./dates.ts";
+import { fromExcelSerial, parseCalendarDate, parseShotWhen, utcDate } from "./dates.ts";
 
 describe("parseShotWhen", () => {
   it("reads an Excel serial as a calendar day", () => {
@@ -13,6 +13,12 @@ describe("parseShotWhen", () => {
     const parsed = parseShotWhen("45326.0");
     assert.deepEqual(parsed.startsOn, fromExcelSerial(45326));
     assert.equal(parsed.label, null);
+  });
+
+  it("reads an ISO calendar date", () => {
+    assert.deepEqual(parseCalendarDate("2026-10-30"), utcDate(2026, 10, 30));
+    assert.equal(parseCalendarDate(""), null);
+    assert.equal(parseCalendarDate("2026-02-31"), null);
   });
 
   it("reads day/month/year text", () => {

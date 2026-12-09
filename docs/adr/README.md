@@ -14,3 +14,4 @@ Decisions about this application live here. Numbers start at 0001. Status is `Ac
 | [0008](0008-sbg-award-track.md) | SBG award track |
 | [0009](0009-recent-class-first.md) | Recent class first |
 | [0010](0010-pending-progress.md) | Pending progress |
+| [0011](0011-pending-tournament-results.md) | Pending tournament results |
