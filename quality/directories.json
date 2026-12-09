@@ -4,7 +4,8 @@
     "src/lib/search",
     "src/lib/gains",
     "src/lib/records",
-    "src/lib/claims"
+    "src/lib/claims",
+    "src/lib/review"
   ],
   "use": [],
   "adapters": ["src/lib", "src/lib/import", "prisma", "scripts"],

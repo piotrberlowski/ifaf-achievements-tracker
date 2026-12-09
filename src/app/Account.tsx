@@ -1,6 +1,7 @@
 "use client";
 
 import { authClient } from "@/lib/auth-client";
+import { accountLinks } from "./nav-links";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -8,10 +9,12 @@ export default function Account({
   name,
   isAdmin,
   canReview,
+  canReviewResults,
 }: {
   name?: string | null;
   isAdmin: boolean;
   canReview: boolean;
+  canReviewResults: boolean;
 }) {
   const router = useRouter();
 
@@ -30,22 +33,11 @@ export default function Account({
         tabIndex={0}
         className="menu menu-sm dropdown-content ifaf-account-menu z-1 mt-3 w-52 rounded-box bg-base-100 p-2 text-base-content shadow"
       >
-        <li>
-          <Link href="/me">Account</Link>
-        </li>
-        <li>
-          <Link href="/">About</Link>
-        </li>
-        {canReview && (
-          <li>
-            <Link href="/claims">Claims</Link>
+        {accountLinks({ canReview, canReviewResults, isAdmin }).map((link) => (
+          <li key={link.href}>
+            <Link href={link.href}>{link.label}</Link>
           </li>
-        )}
-        {isAdmin && (
-          <li>
-            <Link href="/admin">Permissions</Link>
-          </li>
-        )}
+        ))}
         <li>
           <button
             onClick={() => {
