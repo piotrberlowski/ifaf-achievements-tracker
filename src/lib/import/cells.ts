@@ -1,3 +1,4 @@
+import { Readable } from "node:stream";
 import ExcelJS from "exceljs";
 
 type FormulaValue = { formula?: string; result?: ExcelJS.CellValue; sharedFormula?: string };
@@ -14,6 +15,45 @@ export async function readWorkbook(source: string | Buffer | ArrayBuffer): Promi
     await workbook.xlsx.load(Buffer.from(bytes) as never);
   }
   return workbook;
+}
+
+export async function readCsvTable(text: string): Promise<string[][]> {
+  const workbook = new ExcelJS.Workbook();
+  const sheet = await workbook.csv.read(Readable.from([text]), {
+    map: unchangedField,
+    parserOptions: { trim: true, ignoreEmpty: true },
+  });
+  return csvRows(sheet);
+}
+
+function unchangedField(value: unknown): unknown {
+  return value;
+}
+
+function csvRows(sheet: ExcelJS.Worksheet): string[][] {
+  const rows: string[][] = [];
+  sheet.eachRow((row) => {
+    rows.push(csvFields(row.values));
+  });
+  return rows;
+}
+
+function csvFields(values: ExcelJS.Row["values"]): string[] {
+  if (!Array.isArray(values)) return [];
+  return fieldsAfterLeadingSlot(values);
+}
+
+function fieldsAfterLeadingSlot(values: readonly ExcelJS.CellValue[]): string[] {
+  const fields: string[] = [];
+  for (let column = 1; column < values.length; column += 1) {
+    fields.push(csvField(values[column]));
+  }
+  return fields;
+}
+
+function csvField(value: ExcelJS.CellValue | undefined): string {
+  if (value == null) return "";
+  return String(value);
 }
 
 export function unwrapCellValue(value: ExcelJS.CellValue): unknown {

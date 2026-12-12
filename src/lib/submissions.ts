@@ -1,7 +1,8 @@
-import type { DivisionGender, Prisma, SubmissionStatus } from "@prisma/client";
+import type { Prisma, SubmissionStatus } from "@prisma/client";
 import { currentArcherName } from "@/lib/gains/name";
-import type { ResultDraft, ResultLineDraft } from "@/lib/import/results-draft";
-import { loadReferenceMaps, type ReferenceMaps } from "@/lib/import/reference";
+import { manualEntryBatches } from "@/lib/import/manual-entry-rows";
+import type { ResultDraft } from "@/lib/import/results-draft";
+import { loadReferenceMaps } from "@/lib/import/reference";
 import { getPrisma } from "@/lib/prisma";
 import type { ReviewBook } from "@/lib/review/checks";
 
@@ -107,8 +108,8 @@ export async function createManualSubmission(
     const submission = await tx.scoreSubmission.create({
       data: { competitionId: competition.id, source, status: "pending" },
     });
-    for (const [index, line] of draft.lines.entries()) {
-      await tx.submissionEntry.create({ data: entryData(submission.id, index, line, maps) });
+    for (const data of manualEntryBatches(submission.id, draft.lines, maps, 400)) {
+      await tx.submissionEntry.createMany({ data });
     }
     return { id: submission.id };
   });
@@ -220,59 +221,6 @@ function toReview(submission: ManualSubmission): ReviewSubmission {
       classCode: entry.classCode,
       score: entry.score,
     })),
-  };
-}
-
-function entryData(
-  submissionId: string,
-  index: number,
-  line: ResultLineDraft,
-  maps: ReferenceMaps,
-): Prisma.SubmissionEntryUncheckedCreateInput {
-  return {
-    id: `${submissionId}-${String(index).padStart(4, "0")}`,
-    submissionId,
-    membershipNumber: line.membershipNumber,
-    archerName: line.archerName,
-    club: line.club,
-    classCode: line.classCode,
-    score: line.score,
-    ...classIds(line, maps),
-  };
-}
-
-function classIds(
-  line: ResultLineDraft,
-  maps: ReferenceMaps,
-): { bowStyleId: string | null; ageDivisionId: string | null; gender: DivisionGender | null } {
-  const ready = readyClass(line);
-  if (!ready) return emptyClass();
-  return mappedClass(ready.bowStyleCode, ready.ageDivisionCode, ready.gender, maps);
-}
-
-function readyClass(
-  line: ResultLineDraft,
-): { bowStyleCode: string; ageDivisionCode: string; gender: DivisionGender } | null {
-  if (!line.bowStyleCode) return null;
-  if (!line.ageDivisionCode) return null;
-  if (!line.gender) return null;
-  return { bowStyleCode: line.bowStyleCode, ageDivisionCode: line.ageDivisionCode, gender: line.gender };
-}
-
-function emptyClass(): { bowStyleId: null; ageDivisionId: null; gender: null } {
-  return { bowStyleId: null, ageDivisionId: null, gender: null };
-}
-
-function mappedClass(
-  bowStyleCode: string,
-  ageDivisionCode: string,
-  gender: DivisionGender,
-  maps: ReferenceMaps,
-): { bowStyleId: string | null; ageDivisionId: string | null; gender: DivisionGender } {
-  return {
-    bowStyleId: maps.bowStyleId.get(bowStyleCode) ?? null,
-    ageDivisionId: maps.ageDivisionId.get(ageDivisionCode) ?? null,
-    gender,
   };
 }
 

@@ -15,3 +15,5 @@ Decisions about this application live here. Numbers start at 0001. Status is `Ac
 | [0009](0009-recent-class-first.md) | Recent class first |
 | [0010](0010-pending-progress.md) | Pending progress |
 | [0011](0011-pending-tournament-results.md) | Pending tournament results |
+| [0012](0012-manual-result-entry-batches.md) | Manual result entry batches |
+| [0013](0013-results-csv-parser.md) | Results CSV parser |

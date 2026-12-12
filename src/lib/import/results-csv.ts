@@ -1,5 +1,5 @@
 import { parseCalendarDate } from "./dates.ts";
-import { integerScore } from "./cells.ts";
+import { integerScore, readCsvTable } from "./cells.ts";
 import { submittedMembershipNumber } from "./membership.ts";
 import { parseClassCode } from "../reference/parse-class-code.ts";
 import { resultsFailure, type ResultLineDraft, type ResultsParse } from "./results-draft.ts";
@@ -29,8 +29,15 @@ type CsvRow = {
   score: string;
 };
 
-export function parseResultsCsv(text: string): ResultsParse {
-  const table = csvTable(text);
+export async function parseResultsCsv(text: string): Promise<ResultsParse> {
+  try {
+    return resultsFromTable(await readCsvTable(text));
+  } catch {
+    return resultsFailure("This CSV could not be read.");
+  }
+}
+
+function resultsFromTable(table: string[][]): ResultsParse {
   if (table.length === 0) return resultsFailure("This file has no result rows.");
   const index = headerIndex(table[0]);
   if (!index) {
@@ -43,46 +50,6 @@ export function parseResultsCsv(text: string): ResultsParse {
   const drift = SHARED.find((column) => columnDrifts(data, column));
   if (drift) return resultsFailure(`Every row must use the same ${drift}.`);
   return { ok: true, draft: draftFrom(data) };
-}
-
-function csvTable(text: string): string[][] {
-  return text
-    .replace(/^\uFEFF/, "")
-    .split(/\r?\n/)
-    .filter((line) => line.trim() !== "")
-    .map(splitCsvLine);
-}
-
-function splitCsvLine(line: string): string[] {
-  const cells: string[] = [];
-  let current = "";
-  let quoted = false;
-  for (let index = 0; index < line.length; index += 1) {
-    const step = csvChar(line, index, quoted, current);
-    current = step.current;
-    quoted = step.quoted;
-    index = step.index;
-    if (step.push) {
-      cells.push(current.trim());
-      current = "";
-    }
-  }
-  cells.push(current.trim());
-  return cells;
-}
-
-function csvChar(line: string, index: number, quoted: boolean, current: string) {
-  const char = line[index];
-  if (char === '"') return quotedQuote(line, index, quoted, current);
-  if (char === "," && !quoted) return { current, quoted, index, push: true };
-  return { current: current + char, quoted, index, push: false };
-}
-
-function quotedQuote(line: string, index: number, quoted: boolean, current: string) {
-  if (quoted && line[index + 1] === '"') {
-    return { current: `${current}"`, quoted, index: index + 1, push: false };
-  }
-  return { current, quoted: !quoted, index, push: false };
 }
 
 function headerIndex(headers: string[]): Map<string, number> | null {
