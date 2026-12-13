@@ -29,6 +29,24 @@ function expandYear(year: number): number {
   return year >= 70 ? 1900 + year : 2000 + year;
 }
 
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+export function parseCalendarDate(value: string): Date | null {
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const iso = ISO_DATE.exec(trimmed);
+  if (iso) return validUtc(Number(iso[1]), Number(iso[2]), Number(iso[3]));
+  return parseShotWhen(trimmed).startsOn;
+}
+
+function validUtc(year: number, month: number, day: number): Date | null {
+  const date = utcDate(year, month, day);
+  if (date.getUTCFullYear() !== year || date.getUTCMonth() + 1 !== month || date.getUTCDate() !== day) {
+    return null;
+  }
+  return date;
+}
+
 export function parseShotWhen(value: unknown): ShotWhen {
   if (value == null || value === "") {
     return { startsOn: null, label: null };

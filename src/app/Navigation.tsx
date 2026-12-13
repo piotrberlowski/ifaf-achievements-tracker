@@ -1,4 +1,5 @@
 import Account from "./Account";
+import { primaryLinks } from "./nav-links";
 import { getSession, holdsPermission, isSystemAdmin } from "@/lib/session";
 import { Bars3CenterLeftIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
@@ -9,33 +10,18 @@ export default async function Navigation({ className }: { className?: string }) 
   const authenticated = !!session?.user.name;
   const showPermissions = await isSystemAdmin();
   const showClaims = await holdsPermission("claims.approve");
+  const showResults = await holdsPermission("submissions.approve");
 
-  const links = (
-    <>
-      <li>
-        {authenticated ? <Link href="/me">My Account</Link> : <Link href="/">Home</Link>}
-      </li>
-      <li>
-        <Link href="/archers">Archers</Link>
-      </li>
-      <li>
-        <Link href="/records">Records</Link>
-      </li>
-      <li>
-        <Link href="/gains">GAINS Thresholds</Link>
-      </li>
-      {showClaims && (
-        <li>
-          <Link href="/claims">Claims</Link>
-        </li>
-      )}
-      {showPermissions && (
-        <li>
-          <Link href="/admin">Permissions</Link>
-        </li>
-      )}
-    </>
-  );
+  const links = primaryLinks({
+    authenticated,
+    showClaims,
+    showResults,
+    showPermissions,
+  }).map((link) => (
+    <li key={link.href}>
+      <Link href={link.href}>{link.label}</Link>
+    </li>
+  ));
 
   return (
     <div className={`navbar bg-neutral ${className ?? ""}`}>
@@ -64,7 +50,12 @@ export default async function Navigation({ className }: { className?: string }) 
       </div>
       <div className="navbar-end text-neutral-content">
         {authenticated ? (
-          <Account canReview={showClaims} isAdmin={showPermissions} name={session?.user.name} />
+          <Account
+            canReview={showClaims}
+            canReviewResults={showResults}
+            isAdmin={showPermissions}
+            name={session?.user.name}
+          />
         ) : (
           <Link className="btn btn-ghost ifaf-bar-control btn-sm" href="/login">
             Sign In
