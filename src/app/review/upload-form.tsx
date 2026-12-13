@@ -1,3 +1,7 @@
+"use client";
+
+import { PendingProgress } from "@/components/PendingProgress";
+import { useFormStatus } from "react-dom";
 import { uploadResults } from "./actions";
 
 export function UploadForm() {
@@ -7,16 +11,27 @@ export function UploadForm() {
         IFAF workbook or CSV
         <input
           accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"
-          className="block w-full max-w-xl text-sm font-normal"
+          className="file-input w-full max-w-xl font-normal"
           id="results-file"
           name="file"
           type="file"
         />
       </label>
       <p className="text-sm">One .xlsx shoot-results workbook or one .csv file, up to 5 MiB.</p>
-      <button className="btn btn-primary w-fit" type="submit">
+      <UploadSubmit />
+    </form>
+  );
+}
+
+function UploadSubmit() {
+  const { pending } = useFormStatus();
+
+  return (
+    <>
+      <button className="btn btn-primary w-fit" disabled={pending} type="submit">
         Upload results
       </button>
-    </form>
+      {pending ? <PendingProgress label="Uploading and processing the results file" /> : null}
+    </>
   );
 }

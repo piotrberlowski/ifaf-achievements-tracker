@@ -26,7 +26,7 @@ export default async function ReviewPage({
         eyebrow="Review"
         title="Tournament results"
       />
-      {notice ? <p role="status">{notice}</p> : null}
+      {notice ? <div className="alert alert-error" role="alert">{notice}</div> : null}
       <UploadForm />
       <SubmissionList submissions={submissions} />
     </ArcherPage>
